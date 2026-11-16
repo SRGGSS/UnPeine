@@ -26,20 +26,20 @@ public class MercadonaDetail_Test {
         assertFalse(tree.categories().isEmpty());
 
         // Nivel 2: sección
-        MercadonaCategoryDetail.Product primerArticulo = tree.categories().get(0).products().get(0);
+        MercadonaCategoryDetail.Product firsProduct = tree.categories().get(0).products().get(0);
 
         // Nivel 3: sus subcategorías
-        assertNotNull(primerArticulo);
+        assertNotNull(firsProduct);
         
-        assertEquals("4241", primerArticulo.id());
-        assertEquals("Aceite de oliva 0,4º Hacendado", primerArticulo.display_name());
-        assertEquals("https://prod-mercadona.imgix.net/images/3b8cde7b3cb069ee0316029012cf8562.jpg?fit=crop&h=300&w=300", primerArticulo.thumbnail());
+        assertEquals("4241", firsProduct.id());
+        assertEquals("Aceite de oliva 0,4º Hacendado", firsProduct.display_name());
+        assertEquals("https://prod-mercadona.imgix.net/images/3b8cde7b3cb069ee0316029012cf8562.jpg?fit=crop&h=300&w=300", firsProduct.thumbnail());
         //Agregar test: thumbnail tras métdodo quitar crop
-        assertNotNull(primerArticulo.price_instructions());
+        assertNotNull(firsProduct.price_instructions());
 
 
         //Comprobación price_instructions
-        MercadonaCategoryDetail.Price priceIns = primerArticulo.price_instructions();
+        MercadonaCategoryDetail.Price priceIns = firsProduct.price_instructions();
 
         assertEquals(5, priceIns.unit_size());
         assertEquals("l", priceIns.size_format());
