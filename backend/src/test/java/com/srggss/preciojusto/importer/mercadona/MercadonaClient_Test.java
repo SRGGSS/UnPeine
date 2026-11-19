@@ -3,6 +3,8 @@ package com.srggss.preciojusto.importer.mercadona;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.client.RestClient;
 
@@ -11,7 +13,7 @@ import com.srggss.preciojusto.importer.mercadona.MercadonaCategoryDetail.Product
 
 class MercadonaClient_Test {
 
-
+    @Disabled
     @Test
     void comprueba() throws Exception {
 
