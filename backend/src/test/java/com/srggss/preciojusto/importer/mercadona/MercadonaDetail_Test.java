@@ -3,6 +3,7 @@ package com.srggss.preciojusto.importer.mercadona;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.InputStream;
+import java.math.BigDecimal;
 
 import org.junit.jupiter.api.Test;
 
@@ -41,7 +42,7 @@ public class MercadonaDetail_Test {
         //Comprobación price_instructions
         MercadonaCategoryDetail.Price priceIns = firsProduct.price_instructions();
 
-        assertEquals(5, priceIns.unit_size());
+        assertEquals(new BigDecimal(5), priceIns.unit_size());
         assertEquals("l", priceIns.size_format());
         assertEquals("16.75", priceIns.unit_price());
         assertEquals("       17.25", priceIns.previous_unit_price());

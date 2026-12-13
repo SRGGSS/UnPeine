@@ -1,6 +1,8 @@
 package com.srggss.preciojusto.importer.mercadona;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+import java.math.BigDecimal;
 import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)   // ignora campos no declarados
@@ -15,5 +17,5 @@ public record MercadonaCategoryDetail(
     public record Product(String id, String display_name, String thumbnail, Price price_instructions) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Price(float unit_size, String size_format, String unit_price, String previous_unit_price) {}
+    public record Price(BigDecimal unit_size, String size_format, String unit_price, String previous_unit_price) {}
 }
