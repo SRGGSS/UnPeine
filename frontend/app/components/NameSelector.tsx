@@ -20,16 +20,25 @@ export default function NameSelector({ position, onSelect }: Props) {
 
     return (
         <div style={{ backgroundColor: "black", padding: 16, borderRadius: 20 }} className="w-102 space-y-6 text-white">
-            <h1 className={`h-14 line-clamp-2 text-center ${rubik.className}`} style={{width: 380, color:'white' ,alignSelf: 'center', fontFamily: 'Rubik, sans-serif', fontWeight: 700, fontSize: 20, textAlign: 'center'}} >Estás en la posición {position}, introduce tu nombre</h1>
+            <div className="flex items-center justify-center ">
+              <p className="mt-1 text-bg text-neutral-300 ">
+              ¡Has entrado en el <span className="font-bold text-white">TOP {position}</span>! Introduce un nombre
+              </p>
+            </div>
 
             <div className="flex flex-row gap-3" style={{ width: '100%', justifyContent: 'center'}}>
 
-            <input placeholder="Tu nombre" style={{ width:180, backgroundColor:'white'}} type="text" className="placeholder-black rounded block w-full px-3 py-2.5 border text-sm focus:border-brand text-black" maxLength={30} onChange={(e) => {setSelectedName(e.target.value)}}
-              value={selectedName} autoComplete="false"/>
+            <input placeholder="Username para el ranking" style={{ width:180}} type="text" className="placeholder-lightgray text-lg font-bold text-white rounded-full block flex-1 px-3 py-2.5  text-sm bg-neutral-900 focus:border-brand" maxLength={22} onChange={(e) => {setSelectedName(e.target.value)}}
+              value={selectedName} autoComplete="false"
+              onKeyDown={(e) => { 
+                if (e.key === "Enter") {
+                    onSelect(selectedName);
+                  }
+              }}/>
 
             <button
             onClick={() => onSelect(selectedName)}
-            className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-black transition-opacity"
+            className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-black disabled:opacity-50 transition-opacity duration-200"
             disabled={selectedName.length<1}> {/*Si no hay texto escrito*/}
               Enviar
             </button>

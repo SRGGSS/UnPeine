@@ -24,9 +24,10 @@ export default function Navbar() {      //De https://flowbite.com/docs/component
         {/* Logo, para cambiar */}
         <Link href="/" className="flex items-center space-x-3">
           <img
-            src="https://flowbite.com/docs/images/logo.svg"
+            src="/icono.png"
             className="h-7"
             alt="Logo"
+            style={{width:'40px', height: 'auto'}}
           />
 
           <span className="text-xl font-semibold text-neutral-900">

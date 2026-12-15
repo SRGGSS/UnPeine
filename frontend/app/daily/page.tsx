@@ -99,7 +99,7 @@ export default function Home() {
 
   const acabado = TodaysStep>5;
   
-  const API = "http://localhost:8080/api";
+  const API = process.env.NEXT_PUBLIC_API_URL;
 
   async function loadProducts() {
     const res = await fetch(`${API}/daily/round`);

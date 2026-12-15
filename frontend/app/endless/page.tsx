@@ -11,16 +11,18 @@ export default function Home() {
   const [Product, setProduct] = useState<ProductData | null>(null);
   const [Score, setScore] = useState(0);
   const [MaxScore, setMaxScore] = useState(0);
-  const API = "http://localhost:8080/api";
 
   async function loadProduct() {
-    const res = await fetch(`${API}/endless/round`);
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/endless/round`);
     const data: ProductData = await res.json();   // JSON a objeto
     setProduct(data);
   }
 
   useEffect(() => {
-  loadProduct()
+    if(Product==null) //Para que no recargue si ha salido momentaneamente de endless
+    {
+      loadProduct()
+    }
   }, []);
 
 

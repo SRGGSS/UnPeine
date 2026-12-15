@@ -104,7 +104,7 @@ export default function DailySummary({ products, guesses, distribution, date, ra
     <div className="grid grid-cols-3 gap-6 items-center">
 
       <div style={{ backgroundColor: "black", padding: 16, borderRadius: 20 }} className="w-102 space-y-6 text-white">
-        <p className={`${rubik.className} mt-1 tabular-nums text-2xl font-black text-center`}>Mejores puntuaciones</p>
+        <p className={`${rubik.className} mt-1 tabular-nums text-xl font-black text-center`}>Mejores puntuaciones</p>
 
         { ranking!=null && (ranking.length === 0 ? (
           
@@ -117,7 +117,7 @@ export default function DailySummary({ products, guesses, distribution, date, ra
                   <ol className="space-y-1.5">
                     {ranking.map((entry, i) => {
                       return (
-                        <li key={i} style={{ border: entry.id === entryID ? "2px solid gold" : "none" }} className={`flex items-center gap-3 rounded-lg bg-neutral-900 px-3 py-2`}>
+                        <li key={i} style={{ border: entry.id === entryID ? "2px solid 	#ebfc58" : "none" }} className={`flex items-center gap-3 rounded-lg bg-neutral-900 px-3 py-2`}>
                           <span
                             className="w-5 text-center text-sm font-black tabular-nums"
                             style={{ color: "#D0D0D0" }}
@@ -148,10 +148,10 @@ export default function DailySummary({ products, guesses, distribution, date, ra
 
           <p className={`${rubik.className} mt-1 tabular-nums`}>
             <span className="text-5xl font-black">{total}</span>
-            <span className="text-2xl font-bold text-neutral-500"> / 2500</span>
+            <span className="text-2xl font-bold text-neutral-400"> / 2500</span>
           </p>
           
-            <p className="mt-1 text-sm text-neutral-400">
+            <p className="mt-1 text-xs font-semibold uppercase text-neutral-400 tracking-widest">
             Mejor que el <span className="font-bold text-white">{betterThan ?? "-"}%</span> de los jugadores
           </p>
         </div>
@@ -191,10 +191,10 @@ export default function DailySummary({ products, guesses, distribution, date, ra
 
       <div style={{ backgroundColor: "black", padding: 16, borderRadius: 20 }} className="w-102 space-y-6 text-white">
         <div>
-            <p className={`${rubik.className} mt-1 tabular-nums text-2xl font-black text-center`}>Distribución de puntuaciones</p>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-neutral-400 mt-2">
+            <p className={`${rubik.className} mt-1 tabular-nums text-xl font-black text-center`}>Distribución de puntuaciones</p>
+            <h1  className="text-xs font-semibold uppercase tracking-widest text-neutral-400">
              {players} jugadores
-            </p>
+            </h1>
             {distribution ? (
               <>
                 <div className="flex h-32 items-end gap-1">
