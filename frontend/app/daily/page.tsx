@@ -7,6 +7,7 @@ import ProductCard, { ProductData } from "../components/ProductCard";
 import ScoreDisplay from "../components/ScoreDisplay";
 import DailySummary, { RankingEntry } from "../components/DailySummary";
 import NameSelector from "../components/NameSelector";
+import SuggestionsComoponent from "../components/SuggestionsComponent";
 
 export type DailyProductResponse = {
   productos: ProductData[];
@@ -261,8 +262,9 @@ async function updateWithName(name:string) {
   }, [localSave]);
 
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-white font-sans">
+    <div className="flex flex-col flex-1 items-center justify-center font-sans">
             <Navbar />
+            <SuggestionsComoponent/>
     
             <div className="relative flex items-center justify-center">
 

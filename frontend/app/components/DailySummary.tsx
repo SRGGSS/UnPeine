@@ -104,7 +104,7 @@ export default function DailySummary({ products, guesses, distribution, date, ra
     <div className="grid grid-cols-3 gap-6 items-center">
 
       <div style={{ backgroundColor: "black", padding: 16, borderRadius: 20 }} className="w-102 space-y-6 text-white">
-        <p className={`${rubik.className} mt-1 tabular-nums text-xl font-black text-center`}>Mejores puntuaciones</p>
+        <p className={`${rubik.className} mt-1 tabular-nums text-xl font-bold text-center`}>Mejores puntuaciones</p>
 
         { ranking!=null && (ranking.length === 0 ? (
           
@@ -191,7 +191,7 @@ export default function DailySummary({ products, guesses, distribution, date, ra
 
       <div style={{ backgroundColor: "black", padding: 16, borderRadius: 20 }} className="w-102 space-y-6 text-white">
         <div>
-            <p className={`${rubik.className} mt-1 tabular-nums text-xl font-black text-center`}>Distribución de puntuaciones</p>
+            <p className={`${rubik.className} mt-1 tabular-nums text-xl font-bold text-center`}>Distribución de puntuaciones</p>
             <h1  className="text-xs font-semibold uppercase tracking-widest text-neutral-400">
              {players} jugadores
             </h1>

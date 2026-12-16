@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
 import ProductCard, { ProductData } from "../components/ProductCard";
 import ScoreDisplay from "../components/ScoreDisplay";
+import SuggestionsComoponent from "../components/SuggestionsComponent";
 
 
 export default function Home() {
@@ -29,6 +30,7 @@ export default function Home() {
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-white font-sans">
         <Navbar />
+        <SuggestionsComoponent/>
 
         <div className="relative flex items-center justify-center">
         <ProductCard
