@@ -19,7 +19,7 @@ export default function NameSelector({ position, onSelect }: Props) {
 
 
     return (
-        <div style={{ backgroundColor: "black", padding: 16, borderRadius: 20 }} className="w-102 space-y-6 text-white">
+        <div style={{ backgroundColor: "black", padding: 16, borderRadius: 20 }} className="w-[calc(100vw-2rem)] md:w-102 space-y-6 text-white">
             <div className="flex items-center justify-center ">
               <p className="mt-1 text-bg text-neutral-300 ">
               ¡Has entrado en el <span className="font-bold text-white">TOP {position}</span>! Introduce un nombre

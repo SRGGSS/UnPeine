@@ -101,9 +101,9 @@ export default function DailySummary({ products, guesses, distribution, date, ra
   
 
   return (
-    <div className="grid grid-cols-3 gap-6 items-center">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-3 items-center">
 
-      <div style={{ backgroundColor: "black", padding: 16, borderRadius: 20 }} className="w-102 space-y-6 text-white">
+      <div style={{ backgroundColor: "black", padding: 16, borderRadius: 20 }} className="w-[calc(100vw-2rem)] order-2 xl:order-none xl:w-102 space-y-6 text-white">
         <p className={`${rubik.className} mt-1 tabular-nums text-xl font-bold text-center`}>Mejores puntuaciones</p>
 
         { ranking!=null && (ranking.length === 0 ? (
@@ -138,7 +138,7 @@ export default function DailySummary({ products, guesses, distribution, date, ra
       </div>
 
 
-      <div style={{ backgroundColor: "black", padding: 16, borderRadius: 20 }} className="w-102 space-y-6 text-white">
+      <div style={{ backgroundColor: "black", padding: 16, borderRadius: 20 }} className="w-[calc(100vw-2rem)] xl:w-102 order-1 xl:order-none space-y-6 text-white">
         <div className="text-center">
 
           <p className="text-xs font-semibold uppercase tracking-widest text-neutral-400 space-x-6">
@@ -189,7 +189,7 @@ export default function DailySummary({ products, guesses, distribution, date, ra
         </div>
       </div>
 
-      <div style={{ backgroundColor: "black", padding: 16, borderRadius: 20 }} className="w-102 space-y-6 text-white">
+      <div style={{ backgroundColor: "black", padding: 16, borderRadius: 20 }} className="w-[calc(100vw-2rem)] xl:w-102 order-3 xl:order-none space-y-6 text-white">
         <div>
             <p className={`${rubik.className} mt-1 tabular-nums text-xl font-bold text-center`}>Distribución de puntuaciones</p>
             <h1  className="text-xs font-semibold uppercase tracking-widest text-neutral-400">

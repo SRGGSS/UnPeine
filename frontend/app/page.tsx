@@ -118,17 +118,17 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-white font-sans">
+    <div className="flex flex-col flex-1 items-center justify-start pt-24 pb-10 md:justify-center md:pt-0 md:pb-0 bg-white font-sans">
       <Navbar />
       <SuggestionsComoponent/>
 
 
 
-      <div className="w-196">
+      <div className="w-full px-4 md:w-196 md:px-0">
         <h1 className="text-bg font-semibold tracking-wide uppercase text-neutral-700 mr-auto ml-6 mb-2">Modos de Juego</h1>
 
         {/*Apartado Reto Diario*/}
-        <div className="grid grid-cols-2 gap-14 items-center">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-14 items-center">
           <div style={{ backgroundColor: "black", borderRadius: 20, height: '100%' }} className="flex flex-col px-6 py-4 space-y-6 text-white flex-1">
             
             
@@ -150,7 +150,7 @@ export default function Home() {
 
             </div>
 
-            <p style={{color:'lightgray'}} className="text-xs h-12 font-semibold uppercase tracking-widest mr-8">
+            <p style={{color:'lightgray'}} className="text-xs md:h-12 font-semibold uppercase tracking-widest md:mr-8">
               Adivina el precio de los productos de hoy y descubre tu posición en el ranking.
             </p>
 
@@ -205,7 +205,7 @@ export default function Home() {
 
             </div>
 
-            <p style={{color:'lightgray'}} className="text-xs h-12 font-semibold uppercase tracking-widest mr-8">
+            <p style={{color:'lightgray'}} className="text-xs md:h-12 font-semibold uppercase tracking-widest md:mr-8">
               Prueba tu conocimiento con una cantidad ilimitada de productos.
             </p>
 

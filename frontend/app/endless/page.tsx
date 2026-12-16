@@ -28,11 +28,11 @@ export default function Home() {
 
 
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-white font-sans">
+    <div className="flex flex-col flex-1 items-center justify-start pt-20 pb-10 md:justify-center md:pt-0 md:pb-0 bg-white font-sans">
         <Navbar />
         <SuggestionsComoponent/>
 
-        <div className="relative flex items-center justify-center">
+        <div className="relative flex flex-col items-center justify-center md:flex-row">
         <ProductCard
           product={Product}
           onGuessed={(data) => {
@@ -45,7 +45,7 @@ export default function Home() {
         />
         {MaxScore>0 && 
                 (
-                  <div className="absolute left-full top-2 ml-8">
+                  <div className="order-last mt-4 md:order-none md:mt-0 md:absolute md:left-full md:top-2 md:ml-8">
                     <ScoreDisplay score={Score} maxScore={MaxScore}/>
                   </div>
                 )

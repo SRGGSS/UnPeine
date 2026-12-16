@@ -93,7 +93,7 @@ export default function ProductCard({ product, onGuessed }: Props) {
 };
 
   return (
-    <div style={{ backgroundColor: "black", borderRadius: 20}} className="pt-5 w-102 space-y-4 text-center p-4">
+    <div style={{ backgroundColor: "black", borderRadius: 20}} className="pt-5 w-[calc(100vw-2rem)] md:w-102 space-y-4 text-center p-4">
       <div className="text-white space-y-1">
         <h1 style={{color:'lightgray'}} className="text-xs font-semibold uppercase tracking-widest">¿Cuánto cuesta?</h1>
         <h1 title={product?.name} className={`${rubik.className} h-12 flex items-center justify-center text-xl font-bold leading-tight`}>
@@ -111,7 +111,7 @@ export default function ProductCard({ product, onGuessed }: Props) {
         <div className="space-y-5">
 
           <div style={{  display: 'flex', justifyContent: 'center', alignItems: 'center', backgroundColor: 'white', borderRadius: '14px'}} className="mx-2">
-            <img style={{ width: 320, height: 'auto'}} src={product.image} onLoad={() => {setLoadedProduct(product); setGuessedPrice(0); setInputPrice("");}} className="rounded"/>  {/**Se avisa que ha cargado la imagen para cargar el resto**/}
+            <img src={product.image} onLoad={() => {setLoadedProduct(product); setGuessedPrice(0); setInputPrice("");}} className="rounded w-full max-w-80 h-auto"/>  {/**Se avisa que ha cargado la imagen para cargar el resto**/}
           </div>
 
           <div>

@@ -68,7 +68,7 @@ export default function SuggestionsComoponent() {
         {showSuggestion && 
         (
         <div className="fixed flex inset-0 bg-white/10 backdrop-blur-md" onClick={() => {setShowSuggestion(false); setStatus(Status.Idle);}}>
-            <div style={{ backgroundColor: "black", padding: 16, borderRadius: 20 }} className="flex flex-col m-auto w-120 space-y-1 text-white"
+            <div style={{ backgroundColor: "black", padding: 16, borderRadius: 20 }} className="flex flex-col m-auto w-[calc(100vw-2rem)] md:w-120 space-y-1 text-white"
             onClick={(e) => e.stopPropagation()}> {/*Para que si aprietan dentro no se cierre*/}
                 {status === Status.Success ? (
                             <div className="flex flex-col items-center py-10 text-center">
@@ -83,7 +83,7 @@ export default function SuggestionsComoponent() {
                                 <textarea
                                     id="sugerencia"
                                     placeholder="Me gustaría que..."
-                                    className="font-bold rounded-2xl block w-full px-3 py-2.5 text-sm bg-neutral-900 resize-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                                    className="font-bold rounded-2xl block w-full px-3 py-2.5 text-base md:text-sm bg-neutral-900 resize-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                                     rows={4}
                                     maxLength={300}
                                     value={textoSugerencia}
@@ -97,7 +97,7 @@ export default function SuggestionsComoponent() {
                                     id="correo"
                                     type="email"
                                     placeholder="correo@ejemplo.com"
-                                    className="font-bold rounded-full block w-full px-3 py-2.5 text-sm bg-neutral-900"
+                                    className="font-bold rounded-full block w-full px-3 py-2.5 text-base md:text-sm bg-neutral-900"
                                     maxLength={254}
                                     value={correoSugerencia}
                                     onChange={(e) => setCorreoSugerencia(e.target.value)}

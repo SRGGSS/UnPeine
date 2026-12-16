@@ -18,7 +18,7 @@ export default function Navbar() {      //De https://flowbite.com/docs/component
   ];
 
   return (
-    <nav className="fixed top-0 z-40 w-full">
+    <nav className="fixed top-0 z-40 w-full bg-white md:bg-transparent">
       <div className="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between p-4">
 
         {/* Logo, para cambiar */}
@@ -36,11 +36,8 @@ export default function Navbar() {      //De https://flowbite.com/docs/component
         </Link>
 
         {/* Navegación */}
-        <div
-          id="navbar-menu"
-          className={`block w-full md:block md:w-auto`}
-        >
-          <ul className="mt-4 flex flex-col rounded-lg border border-neutral-100 bg-neutral-50 p-4 font-medium md:mt-0 md:flex-row md:space-x-8 md:border-0 md:bg-white md:p-0">
+        <div id="navbar-menu" className="block w-auto md:block md:w-auto">
+          <ul className="flex flex-row space-x-4 font-medium md:space-x-8 md:bg-white">
             {links.map((link) => (
               <li key={link.name}>
                 <Link href={link.href}
