@@ -125,6 +125,19 @@ export default function Home() {
 
 
       <div className="w-full px-4 md:w-196 md:px-0">
+        
+        <div className="mb-6 text-center">
+          <h1 className={`${rubik.className} text-3xl font-black tracking-tight text-black sm:text-5xl`}>
+            ¿Cuánto cuesta?
+          </h1>
+          <h1 className="mt-3 text-neutral-500">
+            Adivina el precio de estos productos de supermercado.
+          </h1>
+          <h1 className="text-neutral-500">
+            ¿Sabes lo que vale un peine o has perdido el contacto con la realidad?
+          </h1>
+        </div>
+        
         <h1 className="text-bg font-semibold tracking-wide uppercase text-neutral-700 mr-auto ml-6 mb-2">Modos de Juego</h1>
 
         {/*Apartado Reto Diario*/}
@@ -179,7 +192,7 @@ export default function Home() {
               </div>
               <Link href={"/daily"}
                 className="flex-none self-center h-fit w-fit rounded-full bg-white px-5 py-2 text-sm font-semibold text-black disabled:opacity-50 transition-opacity duration-200">
-                  {todayResult ?  todayResult.numIntentados<5 ?`Jugar` : `Resultados`  : `Jugar` }
+                  {todayResult ? todayResult.numIntentados<1 ? `Jugar` : todayResult.numIntentados<5 ? `Continuar` : `Resultados`  : `Jugar` }
               </Link>
             </div>
           </div>

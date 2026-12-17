@@ -99,6 +99,7 @@ export default function Home() {
 
 
   const acabado = TodaysStep>5;
+  const [partidaProcesada, setPartidaProcesada] = useState(false); //Independiente de acabado, para que no se muestre el ranking antes de procesar tu puntuacion
   
   const API = process.env.NEXT_PUBLIC_API_URL;
 
@@ -196,6 +197,7 @@ async function saveScore(score: number, duration:number): Promise<void> {
               });
     setNameSet(false)
   }
+  setPartidaProcesada(true);
 }
 
 async function updateWithName(name:string) {
@@ -268,7 +270,7 @@ async function updateWithName(name:string) {
     
             <div className="relative flex flex-col items-center justify-center md:flex-row">
 
-              {acabado && (nameSet ? 
+              {acabado && partidaProcesada && (nameSet ? 
               ( //Summary
                 TodaysProducts && localSave && LeaderboardRanked && nameSet && (
                 <DailySummary

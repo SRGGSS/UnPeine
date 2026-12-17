@@ -32,6 +32,11 @@ type Props = {
 // Mismo degradado que el resumen (mover a un archivo común)
 function scoreColor(points: number, whitened: boolean)
 {
+  if(points == 500) //Perfecto
+  {
+    return `hsl(45 100% 50%)`
+  }
+  
   const t = Math.max(0, Math.min(1, points / 500));
   const hue = t * 142;
   return `hsl(${hue} 65% ${whitened? '75%' : '45%' })`;
