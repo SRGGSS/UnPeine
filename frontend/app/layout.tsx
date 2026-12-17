@@ -28,6 +28,9 @@ export const metadata: Metadata = {
     'precios supermercado',
     'reto diario',
   ],
+  verification: {
+    google: 'EKJmfZaVUrRVP7br9z5DKsW7DZgslIvT9FuOn4a5VM0',
+  },
   alternates: {
     canonical: '/',
   },
