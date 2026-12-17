@@ -74,8 +74,6 @@ export default function DailySummary({ products, guesses, distribution, date, ra
 
   useEffect(() => { //Bucle actualización cuenta atrás
 
-    calculateStats()
-
     const interval = setInterval
     (
       () => setSecondsLeft(secondsUntilMidnight())
@@ -86,6 +84,16 @@ export default function DailySummary({ products, guesses, distribution, date, ra
     return () => clearInterval(interval);
   }, []);
 
+
+  useEffect(() => {
+
+    if(distribution==null) return;
+
+    calculateStats()
+
+  }, [distribution]);
+
+
   async function calculateStats()
   {
 
@@ -94,19 +102,19 @@ export default function DailySummary({ products, guesses, distribution, date, ra
       0 
     );
 
-    const players = distribution ? distribution.reduce((a, b) => a + b, 0) : 0;
+      const players = distribution ? distribution.reduce((a, b) => a + b, 0) : 0;
 
-    const MyRange = Math.min(Math.floor(total / RANGE_SIZE), 9);
+      const MyRange = Math.min(Math.floor(total / RANGE_SIZE), 9);
 
-     const res = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/daily/betterthan?puntuacion=${total}`,
-        {
-          method: "GET",
-        }
-      );
-    const betterThan: number = await res.json();
-    console.log(betterThan);
-    const Percentil = Math.floor((betterThan/players) * 100);
+      const res = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/daily/betterthan?puntuacion=${total}`,
+          {
+            method: "GET",
+          }
+        );
+      const betterThan: number = await res.json();
+      console.log(betterThan);
+      const Percentil = Math.floor((betterThan/players) * 100);
 
     setPlayer(players);
     setPoints(total);
