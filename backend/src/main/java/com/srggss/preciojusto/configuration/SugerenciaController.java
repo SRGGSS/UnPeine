@@ -52,6 +52,8 @@ public class SugerenciaController {
         }
 
         log.info("IP: {}", ipAddress);
+        log.info("IP (X-Forwarded-For) : {}", request.getHeader("X-Forwarded-For"));
+        log.info("IP (CF-Connecting-IP) : {}", request.getHeader("CF-Connecting-IP"));
 
         sugerenciasHechas.put(ipAddress, thisIpsCount);
 
