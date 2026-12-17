@@ -73,6 +73,9 @@ export default function DailySummary({ products, guesses, distribution, date, ra
   
 
   useEffect(() => { //Bucle actualización cuenta atrás
+
+    calculateStats()
+
     const interval = setInterval
     (
       () => setSecondsLeft(secondsUntilMidnight())
@@ -83,18 +86,43 @@ export default function DailySummary({ products, guesses, distribution, date, ra
     return () => clearInterval(interval);
   }, []);
 
+  async function calculateStats()
+  {
 
-  const total = guesses.reduce(
-    (sum, { puntuation }) => sum + puntuation,
-    0 
-  );
+    const total = guesses.reduce(
+      (sum, { puntuation }) => sum + puntuation,
+      0 
+    );
 
-  const myRange = Math.min(Math.floor(total / RANGE_SIZE), 9);
+    const players = distribution ? distribution.reduce((a, b) => a + b, 0) : 0;
 
-  const players = distribution ? distribution.reduce((a, b) => a + b, 0) : 0;
+    const MyRange = Math.min(Math.floor(total / RANGE_SIZE), 9);
 
-  const playersBelow = distribution ? distribution.slice(0, myRange).reduce((a, b) => a + b, 0) : 0;
-  const betterThan = players > 1 ? Math.round((playersBelow / players) * 100) : 100;
+     const res = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/daily/betterthan?puntuacion=${total}`,
+        {
+          method: "GET",
+        }
+      );
+    const betterThan: number = await res.json();
+    console.log(betterThan);
+    const Percentil = Math.floor((betterThan/players) * 100);
+
+    setPlayer(players);
+    setPoints(total);
+    setMyRange(MyRange);
+    setPercentil(Percentil);
+  }
+
+
+  
+
+  
+
+  const [players, setPlayer] = useState(0);
+  const [points, setPoints] = useState(0);
+  const [myRange, setMyRange] = useState(0);
+  const [percentil, setPercentil] = useState(0);
 
   const maxCount = distribution ? Math.max(...distribution) : 0;
 
@@ -147,12 +175,12 @@ export default function DailySummary({ products, guesses, distribution, date, ra
           </p>
 
           <p className={`${rubik.className} mt-1 tabular-nums`}>
-            <span className="text-5xl font-black">{total}</span>
+            <span className="text-5xl font-black">{points}</span>
             <span className="text-2xl font-bold text-neutral-400"> / 2500</span>
           </p>
           
             <p className="mt-1 text-xs font-semibold uppercase text-neutral-400 tracking-widest">
-            Mejor que el <span className="font-bold text-white">{betterThan ?? "-"}%</span> de los jugadores
+            Mejor que el <span className="font-bold text-white">{percentil ?? "-"}%</span> de los jugadores
           </p>
         </div>
 
@@ -203,7 +231,7 @@ export default function DailySummary({ products, guesses, distribution, date, ra
                       key={i}
                       title={`${i * RANGE_SIZE}–${(i + 1) * RANGE_SIZE}: ${count}`} //Se ve la cuenta exacta al hacer hover
                       className="flex-1 rounded-t transition-[height] duration-700 ease-out"
-                      style={{height: `${Math.max(5, (count/Math.max(maxCount,1)) * 100)}%`, backgroundColor: i === myRange ? scoreColor(total/guesses.length, false) : "#404040"}}
+                      style={{height: `${Math.max(5, (count/Math.max(maxCount,1)) * 100)}%`, backgroundColor: i === myRange ? scoreColor(points/guesses.length, false) : "#404040"}}
                     />
                   ))}
                 </div>

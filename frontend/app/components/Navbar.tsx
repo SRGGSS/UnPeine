@@ -18,8 +18,8 @@ export default function Navbar() {      //De https://flowbite.com/docs/component
   ];
 
   return (
-    <nav className="fixed top-0 z-40 w-full bg-white md:bg-transparent">
-      <div className="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between p-4">
+    <nav className="fixed top-0 z-40 w-full bg-white">
+      <div className="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between p-1">
 
         {/* Logo, para cambiar */}
         <Link href="/" className="flex items-center space-x-3">

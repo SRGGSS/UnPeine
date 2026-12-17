@@ -2,11 +2,11 @@ package com.srggss.preciojusto.game;
 
 import java.util.List;
 
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
@@ -35,6 +35,12 @@ public class LeaderboardController {
     public List<LeaderboardEntryResponse> getTop10()
     {
         return service.getTop10();
+    }
+
+    @GetMapping("/betterthan")
+    public Integer playersBelow(@Valid @RequestParam @Min(0) @Max(2500) Integer puntuacion)
+    {
+        return service.playersBelow(puntuacion);
     }
 
     @PostMapping("/rankme")

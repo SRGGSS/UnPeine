@@ -99,7 +99,7 @@ export default function Home() {
 
 
   const acabado = TodaysStep>5;
-  const [partidaProcesada, setPartidaProcesada] = useState(false); //Independiente de acabado, para que no se muestre el ranking antes de procesar tu puntuacion
+  const [partidaProcesada, setPartidaProcesada] = useState(true); //Independiente de acabado, para que no se muestre el ranking antes de procesar tu puntuacion
   
   const API = process.env.NEXT_PUBLIC_API_URL;
 
@@ -223,12 +223,18 @@ async function updateWithName(name:string) {
 
   async function showNextProduct(productos: ProductData[], step: number) {
     setProduct(productos[step]!!);
-    setTodaysStep(step+1);
+    console.log("jaja");
     if(step>4)
     {
+      if(!nameSet)
+      {
+        setPartidaProcesada(false);
+      }
       loadDistribution();
       loadRanking();
     }
+
+    setTodaysStep(step+1);
   }
 
   function getTimeDifference(): number {
@@ -264,7 +270,7 @@ async function updateWithName(name:string) {
   }, [localSave]);
 
   return (
-    <div className="flex flex-col flex-1 items-center justify-start pt-20 pb-24 md:justify-center md:pt-0 md:pb-0 bg-white font-sans">
+    <div className="flex flex-col flex-1 items-center justify-start pt-20 pb-24 md:justify-center xl:pt-0 md:pt-14 md:pb-0 bg-white font-sans">
             <Navbar />
             <SuggestionsComoponent/>
     

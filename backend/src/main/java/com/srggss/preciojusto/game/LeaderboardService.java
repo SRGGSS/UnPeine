@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import com.srggss.preciojusto.game.LeaderboardController.LeaderboardEntryRankedResponse;
 import com.srggss.preciojusto.game.LeaderboardController.LeaderboardEntryRequest;
@@ -11,6 +12,8 @@ import com.srggss.preciojusto.game.LeaderboardController.LeaderboardEntryRespons
 import com.srggss.preciojusto.game.LeaderboardController.UpdateNameRequest;
 import com.srggss.preciojusto.leaderboardEntry.LeaderboardEntry;
 import com.srggss.preciojusto.leaderboardEntry.LeaderboardEntryRepository;
+
+import jakarta.validation.Valid;
 
 @Service
 public class LeaderboardService {
@@ -52,5 +55,10 @@ public class LeaderboardService {
     public void updateName(UpdateNameRequest updateNameRequest)
     {
         leaderboardRepository.updateName(updateNameRequest.id(), updateNameRequest.name());
+    }
+
+    public Integer playersBelow(Integer puntuacion)
+    {
+        return leaderboardRepository.getPlayerBelow(puntuacion, dateProvider.getToday());
     }
 }
