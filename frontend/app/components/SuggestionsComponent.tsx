@@ -15,6 +15,7 @@ export default function SuggestionsComoponent() {
     const [showSuggestion, setShowSuggestion] = useState(false)
     const [textoSugerencia, setTextoSugerencia] = useState("")
     const [correoSugerencia, setCorreoSugerencia] = useState("")
+    const [textoUrgencia, setTextoUrgencia] = useState("")
     const [status, setStatus] = useState(Status.Idle)
 
     //Para que se cierre solo
@@ -43,6 +44,7 @@ export default function SuggestionsComoponent() {
               body: JSON.stringify({
                 suggestion: textoSugerencia,
                 email: correoSugerencia,
+                urgencia: textoUrgencia,
               }),
             });
         
@@ -103,6 +105,21 @@ export default function SuggestionsComoponent() {
                                     onChange={(e) => setCorreoSugerencia(e.target.value)}
                                     disabled={status === Status.Sending}
                                     autoComplete="email"
+                                />
+
+                                {/*Honeypot*/}
+                                <input 
+                                    id="Urgencia"
+                                    type="text"
+                                    placeholder="Urgencia"
+                                    className="absolute mt-1000 opacity-0"
+                                    maxLength={30}
+                                    tabIndex={-1}
+                                    aria-hidden={true}
+                                    value={textoUrgencia}
+                                    onChange={(e) => setTextoUrgencia(e.target.value)}
+                                    disabled={status === Status.Sending}
+                                    autoComplete="off"
                                 />
 
                                 <div className="flex items-center gap-3 mt-4">

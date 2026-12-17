@@ -30,7 +30,7 @@ public class SugerenciaController {
 
     private static final Logger log = LoggerFactory.getLogger(SugerenciaController.class);
 
-    public record Suggestion(@Size(min = 1, max = 300) @NotBlank String suggestion,@Nullable @Email @Size(max = 254) String email) {}
+    public record Suggestion(@Size(min = 1, max = 300) @NotBlank String suggestion,@Nullable @Email @Size(max = 254) String email,@Nullable String urgencia) {}
 
     public final SugerenciaService service;
 
@@ -42,6 +42,11 @@ public class SugerenciaController {
     @PostMapping("/suggest")
     public ResponseEntity<Void> sendSuggestion(@Valid @RequestBody Suggestion sugestion, HttpServletRequest request)
     {
+        if(sugestion.urgencia != null && sugestion.urgencia().length()>0) 
+        {
+            return ResponseEntity.status(HttpStatus.CREATED).build();
+        }
+
         String ipAddress = request.getHeader("CF-Connecting-IP");
         if(ipAddress==null)
         {
