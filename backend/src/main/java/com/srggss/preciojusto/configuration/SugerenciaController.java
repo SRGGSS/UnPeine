@@ -42,18 +42,18 @@ public class SugerenciaController {
     @PostMapping("/suggest")
     public ResponseEntity<Void> sendSuggestion(@Valid @RequestBody Suggestion sugestion, HttpServletRequest request)
     {
-
-        String ipAddress = request.getRemoteAddr(); //Para no recibir la IP del proxy
+        String ipAddress = request.getHeader("CF-Connecting-IP");
+        if(ipAddress==null)
+        {
+            ipAddress = request.getRemoteAddr();
+        }
+        
 
         Integer thisIpsCount = sugerenciasHechas.merge(ipAddress, 1, Integer::sum);
 
         if (thisIpsCount > 3) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         }
-
-        log.info("IP: {}", ipAddress);
-        log.info("IP (X-Forwarded-For) : {}", request.getHeader("X-Forwarded-For"));
-        log.info("IP (CF-Connecting-IP) : {}", request.getHeader("CF-Connecting-IP"));
 
         sugerenciasHechas.put(ipAddress, thisIpsCount);
 
