@@ -5,6 +5,7 @@ import Navbar from "./components/Navbar";
 import { Rubik } from "next/font/google";
 import { useEffect, useState } from "react";
 import SuggestionsComoponent from "./components/SuggestionsComponent";
+import { GuessData } from "./daily/page";
 
 const rubik = Rubik({
   subsets: ["latin"],
@@ -97,24 +98,36 @@ export default function Home() {
 
   useEffect(() => {
     
-    setDayandMonth()
+    const cargarDatos = async () => {
+    setDayandMonth();
     
     try {
-      const itemGuardado = window.localStorage.getItem(STORAGE_KEY);
+      const localSave = window.localStorage.getItem(STORAGE_KEY); //Coge los datos guardados en navegador para acceder al uuid, si existe
 
-      if (itemGuardado) {
-        const enJSON = JSON.parse(itemGuardado);
+      if (localSave) {
+        const enJSON = JSON.parse(localSave);
 
         const hoy = todaysDate();
 
-        if (enJSON != null && enJSON.fecha == hoy) {
-          const puntos: number[] = enJSON.guessedProducts.map((g: { puntuation: number }) => g.puntuation);
 
-          const intentados = enJSON.guessedProducts?.length;
+        if (enJSON != null && enJSON.fecha == hoy) {
+          //Accede a SavedGameRepository con el uuid
+          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/daily/getdata?uuid=${enJSON.uuid}`);
+          const data: GuessData[] = (await res.json()).data;
+          
+          const puntos: number[] = data.map( guess => guess.score);
+
+          const intentados = data.length;
           setTodayResult({ score: puntos.reduce((a, b) => a + b, 0),points: puntos ,numIntentados: intentados });
         }
       }
-    } catch { }
+    } catch { 
+      console.error("Error al obtener la partida diaria en la página principal");
+    }
+
+    
+    };
+    cargarDatos();
   }, []);
 
   return (
@@ -188,7 +201,7 @@ export default function Home() {
             <div className="flex justify-between mt-auto py-2">
               <div className="mt-1 flex flex-col justify-between text-[12px] text-neutral-500 tabular-nums">
                 <h1 style={{color:'lightgray'}} className="text-[10px] font-semibold uppercase tracking-widest">Puntuación de hoy</h1>
-                <h1 className={`${rubik.className} text-xl font-black text-white tabular-nums`}>{`${todayResult ? todayResult?.score : 0}`} <span className="text-sm font-bold text-neutral-400">{`/ ${todayResult ? todayResult?.numIntentados*500 : 0}`}</span></h1>
+                <h1 className={`${rubik.className} text-xl font-black text-white tabular-nums`}>{`${todayResult ? todayResult?.score : "-"}`} <span className="text-sm font-bold text-neutral-400">{`${todayResult ? "/ " + todayResult?.numIntentados*500 : ""}`}</span></h1>
               </div>
               <Link href={"/daily"}
                 className="flex-none self-center h-fit w-fit rounded-full bg-white px-5 py-2 text-sm font-semibold text-black disabled:opacity-50 transition-opacity duration-200">

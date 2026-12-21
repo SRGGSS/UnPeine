@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import Navbar from "../components/Navbar";
-import ProductCard, { ProductData } from "../components/ProductCard";
+import ProductCard, { GuessResponse, ProductData } from "../components/ProductCard";
 import ScoreDisplay from "../components/ScoreDisplay";
 import SuggestionsComoponent from "../components/SuggestionsComponent";
 
@@ -17,6 +17,31 @@ export default function Home() {
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/endless/round`);
     const data: ProductData = await res.json();   // JSON a objeto
     setProduct(data);
+  }
+
+  async function SendGuess(price:number, productId: string) {
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/guess`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        productId: productId,
+        guessedPrice: price,
+      }),
+    });
+
+    const data: GuessResponse = await res.json();   // JSON a objeto
+    
+    data.guessedPrice = price;
+
+    setMaxScore(MaxScore + 500);
+    setScore(Score + data.score);
+    setTimeout(() => {
+      loadProduct();
+    }, 2000);
+
+    return data;
+    
   }
 
   useEffect(() => {
@@ -35,12 +60,8 @@ export default function Home() {
         <div className="relative flex flex-col items-center justify-center md:flex-row">
         <ProductCard
           product={Product}
-          onGuessed={(data) => {
-            setMaxScore(MaxScore + 500);
-            setScore(Score + data.puntuation);
-            setTimeout(() => {
-              loadProduct();
-            }, 2000);
+          onGuessed={(price, productId) => {
+            return SendGuess(price, productId);
           }}
         />
         {MaxScore>0 && 

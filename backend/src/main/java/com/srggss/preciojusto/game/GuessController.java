@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class GuessController {
      
     public record ProductResponse(String id, String name, String image, String size_format, BigDecimal unit_size) {}
-    public record GuessResponse(BigDecimal correctPrice, int puntuation) {}
+    public record GuessResponse(BigDecimal correctPrice, int score) {}
     public record GuessRequest(String productId, BigDecimal guessedPrice) {}
 
     private final GuessService service;

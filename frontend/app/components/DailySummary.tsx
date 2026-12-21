@@ -14,15 +14,14 @@ const RANGE_SIZE = 250;      // Tamaño de rangos de la distribución
 
 export type SummaryGuess = {
   correctPrice: number;
-  puntuation: number;
+  score: number;
   guessedPrice: number;
 };
 
 export type RankingEntry = {
-  score: number;
-  durationSeconds: number;
-  name: string;
   id: number;
+  score: number;
+  name: string;
 };
 
 type Props = {
@@ -98,7 +97,7 @@ export default function DailySummary({ products, guesses, distribution, date, ra
   {
 
     const total = guesses.reduce(
-      (sum, { puntuation }) => sum + puntuation,
+      (sum, { score }) => sum + score,
       0 
     );
 
@@ -209,8 +208,8 @@ export default function DailySummary({ products, guesses, distribution, date, ra
                     </p>
 
                 </div>
-                <span className="w-10 text-right text-sm font-black tabular-nums" style={{ color: scoreColor(g.puntuation, true) }}>
-                  {g.puntuation}
+                <span className="w-10 text-right text-sm font-black tabular-nums" style={{ color: scoreColor(g.score, true) }}>
+                  {g.score}
                 </span>
               </li>
             );

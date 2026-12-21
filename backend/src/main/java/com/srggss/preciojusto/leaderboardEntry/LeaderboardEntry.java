@@ -1,6 +1,8 @@
 package com.srggss.preciojusto.leaderboardEntry;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,24 +23,27 @@ public class LeaderboardEntry {
     @Column(name = "chall_date", nullable = false)
     private LocalDate date;
 
+    @Column(name = "chall_time", nullable = false)
+    private LocalTime time;
+
     @Column(name = "chall_score", nullable = false)
     private int score;
 
     @Column(name = "chall_name", nullable = false, length = 30)
     private String name;
-    
-    @Column(name = "chall_duration_seconds", nullable = false)
-    private int durationSeconds;
 
+    @Column(name = "chall_uuid", nullable = false)
+    private UUID uuid;
 
     protected LeaderboardEntry() {}
 
-    public LeaderboardEntry(LocalDate date, int score, String name, int durationSeconds) 
+    public LeaderboardEntry(LocalDate date, LocalTime time, int score, String name, UUID uuid) 
     {
         this.date = date;
+        this.time = time;
         this.score = score;
         this.name = name;
-        this.durationSeconds = durationSeconds;
+        this.uuid = uuid;
     }
 
     public LocalDate getDate()
@@ -61,9 +66,10 @@ public class LeaderboardEntry {
         return id;
     }
 
-    public int getDurationSeconds()
+    public UUID getUUID()
     {
-        return durationSeconds;
+        return uuid;
     }
+
 
 }

@@ -21,12 +21,12 @@ export type ProductData = {
 export type GuessResponse = {
   correctPrice: number;
   guessedPrice: number;
-  puntuation: number
+  score: number
 };
 
 type Props = {
   product: ProductData | null;
-  onGuessed: (result: GuessResponse) => void;
+  onGuessed: (price: number, productId: string) => Promise<GuessResponse | null>;
 };
 
 // Mismo degradado que el resumen (mover a un archivo común)
@@ -49,25 +49,25 @@ export default function ProductCard({ product, onGuessed }: Props) {
   const [GuessedPrice, setGuessedPrice] = useState(0);
   const [InputPrice, setInputPrice] = useState(""); //Solo se cambia a GuessedPrice formateado on Blur
 
+  const [enviado, setEnviado] = useState(false);
+
   useEffect(() => {
     setGuessResponded(null);   // Producto nuevo → se borra el resultado anterior
+    setEnviado(false);
   }, [product]);
 
   async function submitGuess(price: number) {
 
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/guess`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        productId: LoadedProduct!!.id,
-        guessedPrice: price,
-      }),
-    });
+    setEnviado(true);
 
-    const data: GuessResponse = await res.json();   // JSON a objeto
-    data.guessedPrice = price;
-    setGuessResponded(data);
-    onGuessed(data);
+    const guessResponse = await onGuessed(price, LoadedProduct!!.id); //Se ejecutan los fetch definidos por cada page
+
+    if(guessResponse != null)
+    {
+      setGuessResponded(guessResponse);
+      setEnviado(false);
+    }
+    
   }
 
   function AmountFormat(Amount: number): string
@@ -128,7 +128,7 @@ export default function ProductCard({ product, onGuessed }: Props) {
                 }}
                 value={InputPrice} disabled = {GuessResponded!=null} autoComplete="false" 
                 onKeyDown={(e) => { //Enter estando seleccionado
-                  if (e.key === "Enter") {
+                  if (e.key === "Enter" && !enviado) {
                       submitGuess(formatPrice(e.currentTarget.value));
                     }
                 }
@@ -136,7 +136,7 @@ export default function ProductCard({ product, onGuessed }: Props) {
 
               <button
               onClick={() => submitGuess(GuessedPrice)}
-              className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-black disabled:opacity-50 transition-opacity duration-200" disabled = {GuessResponded!=null}>
+              className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-black disabled:opacity-50 transition-opacity duration-200" disabled = {GuessResponded!=null || enviado}>
                 Enviar
               </button>
             </div>
@@ -153,9 +153,9 @@ export default function ProductCard({ product, onGuessed }: Props) {
                     <p className="text-[0.6rem] font-semibold tracking-widest text-neutral-400">PUNTOS</p>
                     <p
                       className={`${rubik.className} score-bump text-xl font-black`}
-                      style={{ color: scoreColor(GuessResponded.puntuation, true) }}
+                      style={{ color: scoreColor(GuessResponded.score, true) }}
                     >
-                      +{GuessResponded.puntuation}
+                      +{GuessResponded.score}
                       <span className="text-sm font-bold text-neutral-400"> / 500</span>
                     </p>
                   </div>

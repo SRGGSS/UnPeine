@@ -22,4 +22,7 @@ public interface ScoresEntryRepository extends JpaRepository<ScoresEntry, Intege
     ORDER BY rango ASC
     """, nativeQuery = true)
     List<RangoPuntuacionProjection> contarPorRangos(@Param("fecha") LocalDate fecha);
+
+    @Query(value = "SELECT COUNT(*) AS amount FROM scores WHERE score <= :score AND scores_date = :date", nativeQuery = true)
+    Integer getPlayerBelow(@Param("score") int score,@Param("date") LocalDate date);
 }

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import Navbar from "../components/Navbar";
-import ProductCard, { ProductData } from "../components/ProductCard";
+import ProductCard, { GuessResponse, ProductData } from "../components/ProductCard";
 import ScoreDisplay from "../components/ScoreDisplay";
 import DailySummary, { RankingEntry } from "../components/DailySummary";
 import NameSelector from "../components/NameSelector";
@@ -13,6 +13,12 @@ export type DailyProductResponse = {
   productos: ProductData[];
 };
 
+export type SavedScoreResponse = {
+  correctPrice: number;
+  score: number;
+  position: number;
+};
+
 export type LeaderboardEntryRankedResponse = {
   id: number;
   position: number;
@@ -20,14 +26,8 @@ export type LeaderboardEntryRankedResponse = {
 
 export type LeaderboardEntry = {
   score: number;
-  durationSeconds: number;
   name: string;
 };
-
-export type UpdateNameRequest = {
-  id: number;
-  name: string;
-}
 
 function scoreColor(points: number) {
   const t = Math.max(0, Math.min(1, points / 500));
@@ -45,33 +45,21 @@ function todaysDate(): string
               }).format(new Date());
 }
 
-function getSecondsOfDay(): number {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Madrid",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(new Date());
 
-  const get = (type: string) => Number(parts.find(p => p.type === type)?.value ?? 0);
-
-  return (get("hour") * 3600 + get("minute")* 60 + get("second"));
-}
-
-
-export type GuessData = {
+export type GuessData = { //Deleted duration
   correctPrice: number;
   guessedPrice: number;
-  puntuation: number;
+  score: number;
 };
 
+export type DataResponse = {
+  data: GuessData[];
+  leaderboardEntryID: number;
+}
+
 export type GuessLocalSave = {
+  uuid: string;
   fecha: string;
-  guessedProducts: GuessData[];
-  secondStarted: number;
-  duration: number | null;
-  entryID: number | null;
 }
 
 
@@ -90,6 +78,7 @@ export default function Home() {
   const [TodaysGuesses, setTodaysGuesses] = useState<number[]>([-1,-1,-1,-1,-1])
   const [Score, setScore] = useState(0);
   const [MaxScore, setMaxScore] = useState(0);
+  const [guessesData, setGuessesData] = useState<DataResponse | null>(null)
 
   const [localSave, setLocalSave] = useState<GuessLocalSave | null>(null) //Guardado en localStorage
 
@@ -99,9 +88,67 @@ export default function Home() {
 
 
   const acabado = TodaysStep>5;
-  const [partidaProcesada, setPartidaProcesada] = useState(true); //Independiente de acabado, para que no se muestre el ranking antes de procesar tu puntuacion
   
   const API = process.env.NEXT_PUBLIC_API_URL;
+
+  async function loadData(uuid : string, retryable: boolean) : Promise<GuessData[]>{  //se agrega entrada retryable para evitar bucle
+    const res = await fetch(`${API}/daily/getdata?uuid=${uuid}`);
+
+    if(res.status == 404)
+    {
+      //uuid desactualizado, se saca uno nuevo y se reintenta
+      if (retryable) {
+        const freshUuid = await generateUuid();
+        createLocalSave(freshUuid);
+        return loadData(freshUuid, false);
+      }
+
+      throw new Error(`Error cargando datos diarios (${res.status})`);
+    }
+    else
+    {
+      if(!res.ok)
+      {
+        throw new Error(`Error cargando datos diarios (${res.status})`);
+      }
+    }
+
+    const data: DataResponse = await res.json();
+
+    setGuessesData(data);
+
+    setMaxScore(data.data.length * 500);
+
+    var score = data.data.reduce((a, b) => a + b.score , 0);
+
+    const newTodaysGuesses = Array.from({ length: 5 }, (v, i) => (i < data.data.length ? data.data[i].score : -1))
+    
+
+    setTodaysGuesses(newTodaysGuesses);
+    setScore(score);
+    return data.data;
+  }
+
+    function createLocalSave(uuid: string){
+
+      const newlocalSave : GuessLocalSave = {
+                fecha: todaysDate(),
+                uuid: uuid
+              }
+            setLocalSave(newlocalSave)
+    
+    }
+
+  async function generateUuid(): Promise<string> {
+    const res = await fetch(`${API}/daily/genuuid`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+    });
+
+    if (!res.ok) {throw new Error(`Error generando UUID`);}
+    return res.json();
+  }
+
 
   async function loadProducts() {
     const res = await fetch(`${API}/daily/round`);
@@ -109,41 +156,39 @@ export default function Home() {
     setTodaysProducts(data);
     
     const itemGuardado = window.localStorage.getItem(STORAGE_KEY);
+    
     if (itemGuardado) {
-        const enJSON = JSON.parse(itemGuardado) as GuessLocalSave;  //poner try/catch
+      try{
+        const enJSON = JSON.parse(itemGuardado) as GuessLocalSave;
 
         const hoy = todaysDate();
 
         if (enJSON != null && enJSON.fecha == hoy) {
-          setMaxScore(enJSON.guessedProducts.length * 500);
-
-          var score = 0;
-
-          const newTodaysGuesses = TodaysGuesses.map((value, i) => {
-            if (i < enJSON.guessedProducts.length) {
-              score += enJSON.guessedProducts[i].puntuation;
-              return enJSON.guessedProducts[i].puntuation;
-            }
-
-            return value;
-          });
-
-          setTodaysGuesses(newTodaysGuesses);
-          setScore(score);
-
-        
-        const step = enJSON.guessedProducts.length;  //El siguiente guardado
-        showNextProduct(data.productos, step);
-        } else {
-            showNextProduct(data.productos, 0);
-        }
 
         setLocalSave(enJSON);
-    }
-    else {
-        showNextProduct(data.productos, 0);
-    }
 
+        const datos = await loadData(enJSON.uuid, true);
+
+        
+        const step = datos.length;  //El siguiente guardado
+        showNextProduct(data.productos, step);
+
+        return;
+        }
+      }
+      catch(error)
+      {
+        console.error("Error en load data");
+      }
+    }
+    
+    const uuid = await generateUuid();
+        
+    showNextProduct(data.productos, 0);
+
+    setGuessesData({ data: [], leaderboardEntryID: 0 });
+
+    createLocalSave(uuid)
   }
 
   async function loadDistribution() {
@@ -158,78 +203,99 @@ export default function Home() {
     setLeaderboardRanked(data);
   }
 
-async function saveScore(score: number, duration:number): Promise<void> {
-  const LeaderboardEntry : LeaderboardEntry = {
-    score: score,
-    durationSeconds: duration,
-    name: "Anónimo"  //Nombre hasta que se confirma que rankeas, sistema de pedir nombre más adelante
-  };
-  await fetch(`${API}/daily/score`, { //Guardar en localStorage del navegador
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
 
-    body: JSON.stringify({score}),
+async function SendGuess(price:number) {
+
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/daily/score`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      guessedPrice: price,
+      uuid: localSave?.uuid
+    }),
   });
 
-  const res = await fetch(`${API}/daily/rankme`, {  //Guardar en base de datos
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+  const data: SavedScoreResponse = await res.json();   // JSON a objeto
 
-    body: JSON.stringify(LeaderboardEntry),
-  });
-
-  const data: LeaderboardEntryRankedResponse = await res.json();
-
-  if(data.position<=10)  //Entra en top 10
+  if(!res.ok)
   {
-    setRankingPosition(data.position);
-    setLocalSave(prev => {  //Para asegurar que llame al useEffect, push no funcionaba
-                if (prev === null) return prev;
-
-                return {
-                  ...prev,
-                  entryID: data.id,
-                };
-              });
-    setNameSet(false)
+    return null
   }
-  setPartidaProcesada(true);
+
+  const guessResponse : GuessResponse = {
+    correctPrice: data.correctPrice,
+    guessedPrice: price,
+    score: data.score
+  }
+
+  setMaxScore(MaxScore + 500);
+  setScore(Score + data.score);
+
+  setTodaysGuesses(prev =>
+    prev.map((value, i) => i === (TodaysStep-1) ? data.score : value)
+  );
+
+  setGuessesData(prev => {
+      if (!prev) return prev;
+
+      return {
+          ...prev,
+          data: [...prev.data, guessResponse]
+      };
+  });
+
+  if(TodaysStep==5) //Guardar score
+  {
+    if(data.position<=10 && data.position>0)  //Entra en top 10
+    {
+      setRankingPosition(data.position);
+      setNameSet(false);
+    }
+  }
+
+  setTimeout(() =>
+  {
+    showNextProduct(TodaysProducts!!.productos, TodaysStep);
+  },
+  2000);
+  
+  return guessResponse;
+      
 }
 
-async function updateWithName(name:string) {
+async function submitLeaderboardEntry(name:string) {
 
-  if(localSave?.entryID == null) return;  //por si es nulo, no debería darse el caso
+  if(localSave?.uuid == null) return;  //por si es nulo, no debería darse el caso
 
-  const UpdateNameRequest: UpdateNameRequest = {
-    id: localSave?.entryID,
-    name: name
-  }
-  await fetch(`${API}/daily/updatename`, {  //Se actualiza el nombre, sabiendo ahora que estás en ranking
+  const res =  await fetch(`${API}/daily/savegame`, { //Reutilizado de arriba, sacar a funcion más adelante
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-
-    body: JSON.stringify(UpdateNameRequest),
+    body: JSON.stringify({
+      uuid: localSave.uuid,
+      name: name
+    }),
   });
 
+  const leaderboardEntryID : number = await res.json();
+
+    setGuessesData(prev => {
+      if (!prev) return prev;
+
+      return {
+          ...prev,
+          leaderboardEntryID: leaderboardEntryID
+      };
+  });
 
 }
 
 
   async function showNextProduct(productos: ProductData[], step: number) {
     setProduct(productos[step]!!);
-    console.log("jaja");
     if(step>4)
     {
-      if(!nameSet)
-      {
-        setPartidaProcesada(false);
-      }
       loadDistribution();
       loadRanking();
     }
@@ -237,20 +303,6 @@ async function updateWithName(name:string) {
     setTodaysStep(step+1);
   }
 
-  function getTimeDifference(): number {
-  const segundos = getSecondsOfDay();
-  const fecha = todaysDate();
-  if(localSave==null) return 86400;
-
-  if(fecha !== localSave.fecha || segundos < localSave.secondStarted!!) //Ha pasado un dia
-  {
-    return (segundos + (86400-localSave.secondStarted!!))
-  }
-  else  //Es hoy, más tarde
-  {
-    return (segundos-localSave.secondStarted!!)
-  }
-}
 
 
   useEffect(() => {
@@ -276,16 +328,16 @@ async function updateWithName(name:string) {
     
             <div className="relative flex flex-col items-center justify-center md:flex-row">
 
-              {acabado && partidaProcesada && (nameSet ? 
+              {acabado && (nameSet ? 
               ( //Summary
-                TodaysProducts && localSave && LeaderboardRanked && nameSet && (
+                TodaysProducts && localSave && LeaderboardRanked && nameSet && guessesData && (
                 <DailySummary
                   products={TodaysProducts.productos}
-                  guesses={localSave.guessedProducts}
+                  guesses={guessesData.data}
                   distribution={Distribution}   // los 10 números de /api/daily/distribution, o null mientras carga
                   date={localSave.fecha}
                   ranking={LeaderboardRanked}
-                  entryID={localSave.entryID}
+                  entryID={guessesData.leaderboardEntryID}
                 />
               )
             )
@@ -295,7 +347,7 @@ async function updateWithName(name:string) {
               position={rankingPosition}
               onSelect={async (name) => 
                 {
-                  await updateWithName(name);
+                  await submitLeaderboardEntry(name);
                   await loadRanking();  //Para que se actualize el nombre antes de mostrar el summary
                   setNameSet(true);
                 }}/>
@@ -303,66 +355,12 @@ async function updateWithName(name:string) {
             }
             {!acabado &&( <ProductCard
         product={Product}
-        onGuessed={(data) => {
+        onGuessed={(price) => {
 
-            //Actualizado localSave
+              const data = SendGuess(price);
 
-            const hoy = todaysDate();
-
-            const duracion = TodaysStep === 5 ? getTimeDifference() : null;
-
-              const newGessData : GuessData = {
-                correctPrice: data.correctPrice,
-                guessedPrice: data.guessedPrice,
-                puntuation: data.puntuation
-              }
-
-            if(localSave==null || localSave.fecha!=hoy) //No existe o es anterior a hoy
-            {
-              
-              console.log("reescrito");
-
-              
-              
-              const newlocalSave : GuessLocalSave = {
-                fecha: hoy,
-                guessedProducts: [newGessData],
-                secondStarted: getSecondsOfDay(),
-                duration: duracion,
-                entryID: null,
-              }
-              setLocalSave(newlocalSave)
-            }
-            else
-            {
-              console.log("pusheado");
-              setLocalSave(prev => {  //Para asegurar que llame al useEffect, push no funcionaba
-                if (prev === null) return prev;
-
-                return {
-                  ...prev,
-                  guessedProducts: [...prev.guessedProducts, newGessData],
-                };
-              });
-            }
-
-            setMaxScore(MaxScore + 500);
-            setScore(Score + data.puntuation);
-            setTodaysGuesses(prev =>
-                prev.map((value, i) => i === (TodaysStep-1) ? data.puntuation : value)
-            );
-
-            if(TodaysStep==5 && duracion != null) //Guardar score
-            {
-              saveScore(Score + data.puntuation, duracion);
-            }
-
-            setTimeout(() =>
-            {
-                showNextProduct(TodaysProducts!!.productos, TodaysStep);
-            },
-            2000);
-              }}
+              return data;
+            }}
             />
             )}
             {!acabado && 
