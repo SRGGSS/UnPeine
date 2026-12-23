@@ -6,6 +6,7 @@ import { Rubik } from "next/font/google";
 import { useEffect, useState } from "react";
 import SuggestionsComoponent from "./components/SuggestionsComponent";
 import { GuessData } from "./daily/page";
+import { scoreColor, todaysDate } from "./utils/common";
 
 const rubik = Rubik({
   subsets: ["latin"],

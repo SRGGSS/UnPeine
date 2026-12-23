@@ -51,7 +51,7 @@ export type GuessLocalSave = {
 
 
 export type ScoreDistribution = {
-  range: number[];
+  ranges: number[];
 }
 
 const STORAGE_KEY = 'daily_result';
@@ -181,7 +181,7 @@ export default function Home() {
   async function loadDistribution() { //Distribution for the Summary
     const res = await fetch(`${API}/daily/distribution`);
     const data: ScoreDistribution = await res.json();   //JSON to Object
-    setDistribution(data.range);
+    setDistribution(data.ranges);
   }
 
   async function loadRanking() {  //Top 10 for the Summary
@@ -280,10 +280,11 @@ async function submitLeaderboardEntry(name:string) {  //With the name set, saves
 
 
   async function showNextProduct(products: ProductData[], step: number) {
-    if(step>4)  //finished
+    if(step>=5)  //finished
     {
       loadDistribution();
       loadRanking();
+      setTodaysStep(6);
     }
     else
     {

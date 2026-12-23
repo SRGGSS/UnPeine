@@ -159,7 +159,7 @@ public class DailyService {
         for(int i = 0; i<ranges.size() ; i++)    //Changes non-empty ranks to corresponding amount
         {
             ScoreRanges p = ranges.get(i); 
-            ranksArray[p.getRank()] = p.getAmount();
+            ranksArray[p.getRange()] = p.getAmount();
         }
 
         return new DistributionDTO(ranksArray);
