@@ -15,22 +15,7 @@ const rubik = Rubik({
 const STORAGE_KEY = "daily_result";   //Clave de localStorage
 
 
-//Métodos reutilizados, a futuro moverlos todos a archivo común
-function todaysDate(): string
-{
-  return new Intl.DateTimeFormat('en-CA', {
-                timeZone: "Europe/Madrid",  //Madrid para que sea coherente con DateProvider
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit',
-              }).format(new Date());
-}
 
-function scoreColor(points: number) {
-  const t = Math.max(0, Math.min(1, points / 500));
-  const hue = t * 142;                    // 0 = rojo, 142 = verde
-  return `hsl(${hue} 65% 45%)`;           // tonos apagados, no RGB puro
-}
 
 
 
@@ -110,7 +95,7 @@ export default function Home() {
         const hoy = todaysDate();
 
 
-        if (enJSON != null && enJSON.fecha == hoy) {
+        if (enJSON != null && enJSON.date == hoy) {
           //Accede a SavedGameRepository con el uuid
           const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/daily/getdata?uuid=${enJSON.uuid}`);
           const data: GuessData[] = (await res.json()).data;
@@ -190,7 +175,7 @@ export default function Home() {
                     {numIntentados > i && (
                       <div
                         className="h-full rounded-full"
-                        style={{ width: `${(points!! / 500) * 100}%`, backgroundColor: scoreColor(points!!) }}
+                        style={{ width: `${(points!! / 500) * 100}%`, backgroundColor: scoreColor(points!!, false) }}
                       />
                     )}
                   </div>

@@ -40,8 +40,8 @@ public class MercadonaClient {
         
         MercadonaCategoryDetail seccion = restClient.get().uri("/categories/{id}", subCategoria_Selecc.id()).retrieve().body(MercadonaCategoryDetail.class);
         Section productosEnCategoria = seccion.categories().get(random.nextInt(seccion.categories().size()));
-        List<Product> productos = productosEnCategoria.products();
-        return productos.get(random.nextInt(productos.size()));
+        List<Product> products = productosEnCategoria.products();
+        return products.get(random.nextInt(products.size()));
     }
 
 }

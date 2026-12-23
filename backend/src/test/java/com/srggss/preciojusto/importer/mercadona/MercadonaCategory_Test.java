@@ -12,8 +12,8 @@ class MercadonaCategory_Test{
 
 
     @Test
-    void parseaElIndiceDeCategorias() throws Exception {
-        // 1. Cargar el archivo de src/test/resources
+    void testDeserializeCategoryTree() throws Exception {
+        //Loads the file
         InputStream exampleInput =  MercadonaCategory_Test.class.getClassLoader().getResourceAsStream("mercadona/DatosMercadona.json");
 
         assertNotNull(exampleInput);
@@ -21,15 +21,15 @@ class MercadonaCategory_Test{
 
         MercadonaCategoryTree tree = mapper.readValue(exampleInput, MercadonaCategoryTree.class);
 
-        // Nivel 1: raíz
+        //Root
         assertNotNull(tree.results());
         assertFalse(tree.results().isEmpty());
 
-        // Nivel 2: primera categoría
+        //First category
         MercadonaCategoryTree.TopCategory primera = tree.results().get(0);
         assertEquals("Aceite, especias y salsas", primera.name());
 
-        // Nivel 3: sus subcategorías
+        //It's subcategories
         assertNotNull(primera.categories());
         assertFalse(primera.categories().isEmpty());
         assertEquals(112, primera.categories().get(0).id());

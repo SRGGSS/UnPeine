@@ -9,12 +9,12 @@ import org.springframework.stereotype.Component;
 @Component  
 public class DateProvider {
 
-    public LocalDate getToday()   //Componente del que se accederá siempre a la fecha
+    public LocalDate getToday()   //Madrid timezone's Date
     {
         return LocalDate.now(ZoneId.of("Europe/Madrid"));
     }
 
-    public LocalTime getTime()   //Componente del que se accederá siempre a la fecha
+    public LocalTime getTime()   //Madrid timezone's Time
     {
         return LocalTime.now(ZoneId.of("Europe/Madrid"));
     }

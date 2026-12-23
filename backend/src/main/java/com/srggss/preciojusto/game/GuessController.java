@@ -23,7 +23,7 @@ public class GuessController {
 
 
     @PostMapping("/guess")
-    public GuessResponse checkResponse(@RequestBody GuessRequest guessRequest)
+    public GuessResponse checkResponse(@RequestBody GuessRequest guessRequest)  //Returns correct price and score based on guess
     {
         return service.checkResponse(guessRequest);
     }

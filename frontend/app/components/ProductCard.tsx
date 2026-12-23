@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { Rubik } from "next/font/google";
+import { AmountFormat, scoreColor } from "../utils/common";
 
 const rubik = Rubik({
   subsets: ["latin"],
@@ -29,30 +30,17 @@ type Props = {
   onGuessed: (price: number, productId: string) => Promise<GuessResponse | null>;
 };
 
-// Mismo degradado que el resumen (mover a un archivo común)
-function scoreColor(points: number, whitened: boolean)
-{
-  if(points == 500) //Perfecto
-  {
-    return `hsl(45 100% 50%)`
-  }
-  
-  const t = Math.max(0, Math.min(1, points / 500));
-  const hue = t * 142;
-  return `hsl(${hue} 65% ${whitened? '75%' : '45%' })`;
-}
-
 export default function ProductCard({ product, onGuessed }: Props) {
-  const [LoadedProduct, setLoadedProduct] = useState<ProductData | null>(null); //Para que la imagen no cargue después del resto de informacion
+  const [LoadedProduct, setLoadedProduct] = useState<ProductData | null>(null); //To avoid the information loading before the image
   const [GuessResponded, setGuessResponded] = useState<GuessResponse | null>(null);
 
   const [GuessedPrice, setGuessedPrice] = useState(0);
-  const [InputPrice, setInputPrice] = useState(""); //Solo se cambia a GuessedPrice formateado on Blur
+  const [InputPrice, setInputPrice] = useState("");
 
   const [enviado, setEnviado] = useState(false);
 
-  useEffect(() => {
-    setGuessResponded(null);   // Producto nuevo → se borra el resultado anterior
+  useEffect(() => { //New product -> restarts game
+    setGuessResponded(null);
     setEnviado(false);
   }, [product]);
 
@@ -60,7 +48,7 @@ export default function ProductCard({ product, onGuessed }: Props) {
 
     setEnviado(true);
 
-    const guessResponse = await onGuessed(price, LoadedProduct!!.id); //Se ejecutan los fetch definidos por cada page
+    const guessResponse = await onGuessed(price, LoadedProduct!!.id); //Different fetches for each game mode, the same response
 
     if(guessResponse != null)
     {
@@ -70,14 +58,8 @@ export default function ProductCard({ product, onGuessed }: Props) {
     
   }
 
-  function AmountFormat(Amount: number): string
-  {
-    if (isNaN(Amount) || Amount<=0) return "";
-    return Amount.toFixed(2).replace(".", ",") + " €";
-  }
 
-
-  function formatPrice (texto: String)  {  //Sacado de input, para poder ser llamado en OnEnter
+  function formatPrice (texto: String)  {
   var i = 1;
 
   while (texto.charAt(texto.length-i) == ' ') {
@@ -116,7 +98,7 @@ export default function ProductCard({ product, onGuessed }: Props) {
         <div className="space-y-5">
 
           <div style={{  display: 'flex', justifyContent: 'center', alignItems: 'center', backgroundColor: 'white', borderRadius: '14px'}} className="mx-2">
-            <img src={product.image} onLoad={() => {setLoadedProduct(product); setGuessedPrice(0); setInputPrice("");}} className="rounded w-full max-w-80 h-auto"/>  {/**Se avisa que ha cargado la imagen para cargar el resto**/}
+            <img src={product.image} onLoad={() => {setLoadedProduct(product); setGuessedPrice(0); setInputPrice("");}} className="rounded w-full max-w-80 h-auto"/>  {/**Image loaded -> Loads the rest**/}
           </div>
 
           <div>
@@ -127,7 +109,7 @@ export default function ProductCard({ product, onGuessed }: Props) {
                   formatPrice(e.target.value)
                 }}
                 value={InputPrice} disabled = {GuessResponded!=null} autoComplete="false" 
-                onKeyDown={(e) => { //Enter estando seleccionado
+                onKeyDown={(e) => { //On enter
                   if (e.key === "Enter" && !enviado) {
                       submitGuess(formatPrice(e.currentTarget.value));
                     }

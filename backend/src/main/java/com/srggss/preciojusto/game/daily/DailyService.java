@@ -13,9 +13,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.srggss.preciojusto.game.DateProvider;
 import com.srggss.preciojusto.game.GuessService;
-import com.srggss.preciojusto.game.LeaderboardController.LeaderboardEntryRankedResponse;
-import com.srggss.preciojusto.game.LeaderboardController.LeaderboardEntryRequest;
-import com.srggss.preciojusto.game.LeaderboardService;
 import com.srggss.preciojusto.game.GuessController.GuessRequest;
 import com.srggss.preciojusto.game.GuessController.GuessResponse;
 import com.srggss.preciojusto.game.daily.DailyController.DailyProductResponse;
@@ -30,7 +27,7 @@ import com.srggss.preciojusto.savedGames.SavedGameRepository;
 import com.srggss.preciojusto.savedGames.SavedGamesEntry;
 import com.srggss.preciojusto.scoresEntry.ScoresEntry;
 import com.srggss.preciojusto.scoresEntry.ScoresEntryRepository;
-import com.srggss.preciojusto.scoresEntry.ScoresEntryRepository.RangoPuntuacionProjection;
+import com.srggss.preciojusto.scoresEntry.ScoresEntryRepository.ScoreRanges;
 
 import jakarta.transaction.Transactional;
 
@@ -54,32 +51,30 @@ public class DailyService {
     }
 
 
-    public record SavedScoreResponse(BigDecimal correctPrice, int score, int position) {}
 
+    public record SavedScoreResponse(BigDecimal correctPrice, int score, int position) {}
     
-    public DailyProductResponse getRandomProducts()
+    public DailyProductResponse getDailyProducts()
     {
 
         LocalDate epoch = LocalDate.of(2025, 1, 1);
         LocalDate now = dateProvider.getToday();
 
-        int Dia = Math.toIntExact(ChronoUnit.DAYS.between(epoch, now));    //Dias entre estos, de manera que (con la base de datos) se pueden saber los articulos de un dia
+        int dayIndex = Math.toIntExact(ChronoUnit.DAYS.between(epoch, now));    //Days between epoch and today, to acces today's products 
 
         long tablesize = productRepository.count();
 
-        List<ProductResponse> productos = new ArrayList<ProductResponse>();
+        List<ProductResponse> products = new ArrayList<ProductResponse>();
 
         for(int i = 0; i<5; i++)
         {
-            int index = (int) ((Dia*991 + (i*197))%tablesize);  //Se multiplica dia también para que no sean consecutivos
+            int index = (int) ((dayIndex*991 + (i*197))%tablesize);  //Multiplication to avoid consecutiveness
             Product p = productRepository.findProductbyIndex(index);
             ProductResponse productResponse = new ProductResponse(p.getId(), p.getName(), p.getImage(), p.getUnit(), p.getAmount());
-            productos.add(productResponse);
+            products.add(productResponse);
         }
         
-
-        DailyProductResponse dailyproductResponse = new DailyProductResponse(productos);
-        return dailyproductResponse;
+        return new DailyProductResponse(products);
     }
 
     @Transactional
@@ -87,46 +82,44 @@ public class DailyService {
     {
         LocalDate now = dateProvider.getToday();
 
-        SavedGamesEntry gameEntry = savedGameRepository.findById(scoreRequest.uuid()).orElse(null); //No utilizo getGameEntry() porque así diferencio entre gameEntry nula o gameEntry desactualizada
+        SavedGamesEntry gameEntry = savedGameRepository.findById(scoreRequest.uuid()).orElse(null);
 
 
-        //Se obtiene el id del producto adivinado
-        DailyProductResponse todaysProducts = getRandomProducts();
+        //Obtains the product's ID
+        DailyProductResponse todaysProducts = getDailyProducts();
         String productID = "";
 
         if(gameEntry != null && !gameEntry.getDate().equals(now))
         {
-            throw new ResponseStatusException(HttpStatus.CONFLICT);
+            throw new ResponseStatusException(HttpStatus.CONFLICT); //uuid is outdated
         }
 
-        if(gameEntry == null)
+        if(gameEntry == null)   //uuid is new, and thus has no SavedGameEntry attached 
         {
-            gameEntry = new  SavedGamesEntry(scoreRequest.uuid(), 0, now); //Se crea uno nuevo, vacio
+            gameEntry = new  SavedGamesEntry(scoreRequest.uuid(), 0, now);
 
-            productID = todaysProducts.productos().get(0).id(); //El primer producto
+            productID = todaysProducts.products().get(0).id(); //The first product's ID
         }
         else
         {
-            int indice = gameEntry.getGuesses().size();
+            int index = gameEntry.getGuesses().size();  //The step it's currently in
 
-            if(indice>4)
+            if(index>4) //User has finished the daily game
             {
                 throw new ResponseStatusException(HttpStatus.CONFLICT);
             }
 
-            productID = todaysProducts.productos().get(indice).id(); //El último indice del último producto registrado + 1
+            productID = todaysProducts.products().get(index).id(); //The id of the next product
         }
 
 
-        //Se obtiene la puntuación y precio correcto
+        //Obtains score and correct price
         GuessRequest guessRequest = new GuessRequest(productID, scoreRequest.guessedPrice());
         GuessResponse guessResponse = guessService.checkResponse(guessRequest);
 
 
 
-
-
-        //Se crea el nuevo DataEntry
+        //Creates a new GuessDataEntry
         GuessDataEntry guess = new GuessDataEntry(
             gameEntry.getGuesses().size(), 
             guessResponse.correctPrice(), 
@@ -136,29 +129,22 @@ public class DailyService {
         guess.setSavedGame(gameEntry);
 
 
-       
-        gameEntry.setNewGuess(guessResponse.score(), guess);   //Se actualiza la puntuación y agrega el guess
-        
-
-
-
-
-        //Se guarda GameEntry
+        //Updates Score and GessDataEntry list 
+        gameEntry.setNewGuess(guessResponse.score(), guess);
         savedGameRepository.save(gameEntry);
 
 
-        if(gameEntry.getGuesses().size()>4)
+        if(gameEntry.getGuesses().size()>4) //User just finished the daily game
         {
             ScoresEntry scoresEntry = new ScoresEntry(now, gameEntry.getScore());
             scoresEntryRepository.save(scoresEntry);
             
-            int posicion = leaderboardRepository.getPosition(gameEntry.getScore(), dateProvider.getToday(), dateProvider.getTime()) + 1;
-
-            return new SavedScoreResponse(guessResponse.correctPrice(), guessResponse.score(), posicion);
+            int position = leaderboardRepository.getPosition(gameEntry.getScore(), dateProvider.getToday(), dateProvider.getTime()) + 1;    //Obtains and sends leaderboard position
+            return new SavedScoreResponse(guessResponse.correctPrice(), guessResponse.score(), position);
         }
         else
         {
-            return new SavedScoreResponse(guessResponse.correctPrice(), guessResponse.score(), -1); //id y position como -1, solo se les da valor si es el último producto del dia
+            return new SavedScoreResponse(guessResponse.correctPrice(), guessResponse.score(), -1); //Returns response with position set as -1, since the game has yet to be completed
         }
     }
 
@@ -167,13 +153,13 @@ public class DailyService {
     {
 
         LocalDate now = dateProvider.getToday();
-        int[] ranksArray = {0,0,0,0,0,0,0,0,0,0};
-        List<RangoPuntuacionProjection> r = scoresEntryRepository.contarPorRangos(now);
+        int[] ranksArray = {0,0,0,0,0,0,0,0,0,0};   //Every rank initially set to 0
+        List<ScoreRanges> ranges = scoresEntryRepository.getRanges(now);
 
-        for(int i = 0; i<r.size() ; i++)
+        for(int i = 0; i<ranges.size() ; i++)    //Changes non-empty ranks to corresponding amount
         {
-            RangoPuntuacionProjection p = r.get(i);
-            ranksArray[p.getRango()] = p.getCantidad();
+            ScoreRanges p = ranges.get(i); 
+            ranksArray[p.getRank()] = p.getAmount();
         }
 
         return new DistributionDTO(ranksArray);

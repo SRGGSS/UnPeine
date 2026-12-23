@@ -15,10 +15,10 @@ export default function SuggestionsComoponent() {
     const [showSuggestion, setShowSuggestion] = useState(false)
     const [textoSugerencia, setTextoSugerencia] = useState("")
     const [correoSugerencia, setCorreoSugerencia] = useState("")
-    const [textoUrgencia, setTextoUrgencia] = useState("")
+    const [urgencyText, setUrgencyText] = useState("")
     const [status, setStatus] = useState(Status.Idle)
 
-    //Para que se cierre solo
+    //It Auto-closes
     useEffect(() => {
         if (status !== Status.Success) return
 
@@ -33,7 +33,7 @@ export default function SuggestionsComoponent() {
 
     async function sendSuggestion(e: FormEvent<HTMLFormElement>)
     {
-        e.preventDefault()  //Para que no se cierre solo (?)
+        e.preventDefault()  //So it doesn't close as soon as it's sent
 
         setStatus(Status.Sending)
 
@@ -44,7 +44,7 @@ export default function SuggestionsComoponent() {
               body: JSON.stringify({
                 suggestion: textoSugerencia,
                 email: correoSugerencia,
-                urgencia: textoUrgencia,
+                urgency: urgencyText,
               }),
             });
         
@@ -71,7 +71,7 @@ export default function SuggestionsComoponent() {
         (
         <div className="fixed flex inset-0 bg-white/10 backdrop-blur-md" onClick={() => {setShowSuggestion(false); setStatus(Status.Idle);}}>
             <div style={{ backgroundColor: "black", padding: 16, borderRadius: 20 }} className="flex flex-col m-auto w-[calc(100vw-2rem)] md:w-120 space-y-1 text-white"
-            onClick={(e) => e.stopPropagation()}> {/*Para que si aprietan dentro no se cierre*/}
+            onClick={(e) => e.stopPropagation()}> {/*So it doesn't close as soon as it's sent*/}
                 {status === Status.Success ? (
                             <div className="flex flex-col items-center py-10 text-center">
                                 <p className="mt-4 text-xl font-semibold">¡Gracias!</p>
@@ -109,15 +109,15 @@ export default function SuggestionsComoponent() {
 
                                 {/*Honeypot*/}
                                 <input 
-                                    id="Urgencia"
+                                    id="Urgency"
                                     type="text"
-                                    placeholder="Urgencia"
+                                    placeholder="Urgency"
                                     className="absolute mt-1000 opacity-0"
                                     maxLength={30}
                                     tabIndex={-1}
                                     aria-hidden={true}
-                                    value={textoUrgencia}
-                                    onChange={(e) => setTextoUrgencia(e.target.value)}
+                                    value={urgencyText}
+                                    onChange={(e) => setUrgencyText(e.target.value)}
                                     disabled={status === Status.Sending}
                                     autoComplete="off"
                                 />

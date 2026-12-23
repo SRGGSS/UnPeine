@@ -36,15 +36,15 @@ public class LeaderboardController {
     }
 
     @GetMapping("/ranking")
-    public List<LeaderboardEntryResponse> getTop10()
+    public List<LeaderboardEntryResponse> getTop10()    //Returns today's LeaderBoardEntries with the 10 highest scores
     {
         return service.getTop10();
     }
 
     @GetMapping("/betterthan")
-    public Integer playersBelow(@Valid @RequestParam @Min(0) @Max(2500) Integer puntuacion)
+    public Integer playersBelow(@Valid @RequestParam @Min(0) @Max(2500) Integer score)  //Amount of players you scored better than today
     {
-        return service.playersBelow(puntuacion);
+        return service.playersBelow(score);
     }
 
     @PostMapping("/savegame")
@@ -54,7 +54,7 @@ public class LeaderboardController {
     }
 
     @PostMapping("/genuuid")
-    public UUID  genUUID()
+    public UUID  genUUID()  //Generates a new UUID and creates a new SavedGamesEntry attached to it
     {
         return service.genUUID();
     }

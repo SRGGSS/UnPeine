@@ -9,7 +9,7 @@ interface NavLink {
   href: string;
 }
 
-export default function Navbar() {      //De https://flowbite.com/docs/components/navbar/
+export default function Navbar() {      //Modified from https://flowbite.com/docs/components/navbar/
   const pathname = usePathname();
 
   const links: NavLink[] = [
@@ -21,7 +21,7 @@ export default function Navbar() {      //De https://flowbite.com/docs/component
     <nav className="fixed top-0 z-40 w-full bg-white">
       <div className="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between p-1">
 
-        {/* Logo, para cambiar */}
+
         <Link href="/" className="flex items-center space-x-3">
           <img
             src="/icono.png"
@@ -35,7 +35,7 @@ export default function Navbar() {      //De https://flowbite.com/docs/component
           </span>
         </Link>
 
-        {/* Navegación */}
+        {/* Navegation */}
         <div id="navbar-menu" className="block w-auto md:block md:w-auto">
           <ul className="flex flex-row space-x-4 font-medium md:space-x-8 md:bg-white">
             {links.map((link) => (

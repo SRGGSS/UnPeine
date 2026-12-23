@@ -21,11 +21,11 @@ import jakarta.validation.constraints.NotNull;
 @RequestMapping("/api/daily")
 public class DailyController {
      
-    public record DailyProductResponse(List<ProductResponse> productos) {}
+    public record DailyProductResponse(List<ProductResponse> products) {}
 
     public record ScoreRequest(@Min(0) @NotNull BigDecimal guessedPrice,@NotNull UUID uuid) {}
 
-    public record DistributionDTO(int[] rangos) {}
+    public record DistributionDTO(int[] ranges) {}
 
     private final DailyService service;
 
@@ -35,19 +35,19 @@ public class DailyController {
 
 
     @GetMapping("/round")
-    public DailyProductResponse getRandomProduct()
+    public DailyProductResponse getDailyProduct()
     {
-        return service.getRandomProducts();
+        return service.getDailyProducts();
     }
 
-    @PostMapping("/score")
+    @PostMapping("/score")  //Gets current game, updates score and creates newest GuessDataEntry, returns score, correct Price and leaderboard position if the game ended
     public SavedScoreResponse saveScore(@Valid @RequestBody ScoreRequest scoreRequest)
     {
         return service.saveScore(scoreRequest);
     }
 
     @GetMapping("/distribution")
-    public DistributionDTO getDistribution()
+    public DistributionDTO getDistribution()    //Returns the count of players for each score range
     {
         return service.getDistribution();
     }

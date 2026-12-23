@@ -10,18 +10,10 @@ import org.springframework.data.repository.query.Param;
 
 public interface ScoresEntryRepository extends JpaRepository<ScoresEntry, Integer> {
 
-    public interface RangoPuntuacionProjection { Integer getRango(); Integer getCantidad();}
+    public interface ScoreRanges { Integer getRank(); Integer getAmount();}
     
-    @Query(value = """
-    SELECT 
-        LEAST(score / 250, 9) AS rango, 
-        COUNT(*)::int AS cantidad
-    FROM scores
-    WHERE scores_date = :fecha
-    GROUP BY rango
-    ORDER BY rango ASC
-    """, nativeQuery = true)
-    List<RangoPuntuacionProjection> contarPorRangos(@Param("fecha") LocalDate fecha);
+    @Query(value = "SELECT LEAST(score / 250, 9) AS range,  COUNT(*)::int AS cantidad FROM scores WHERE scores_date = :date GROUP BY range ORDER BY range ASC", nativeQuery = true)
+    List<ScoreRanges> getRanges(@Param("date") LocalDate date);
 
     @Query(value = "SELECT COUNT(*) AS amount FROM scores WHERE score <= :score AND scores_date = :date", nativeQuery = true)
     Integer getPlayerBelow(@Param("score") int score,@Param("date") LocalDate date);

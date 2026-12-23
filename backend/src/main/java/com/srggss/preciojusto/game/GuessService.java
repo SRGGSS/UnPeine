@@ -1,6 +1,8 @@
 package com.srggss.preciojusto.game;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.srggss.preciojusto.game.GuessController.GuessRequest;
 import com.srggss.preciojusto.game.GuessController.GuessResponse;
@@ -22,7 +24,7 @@ public class GuessService {
         Product p = productRepository.findById(guessedPrice.productId()).orElse(null);
         if(p==null)
         {
-            return null;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         float correctPrice = p.getPrice().floatValue();
         int points = Math.max(0, Math.round((1 - (Math.abs(correctPrice - guessedPrice.guessedPrice().floatValue())*1.5f/correctPrice))*500f));   //Max = 500

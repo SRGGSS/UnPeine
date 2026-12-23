@@ -8,9 +8,10 @@ import ScoreDisplay from "../components/ScoreDisplay";
 import DailySummary, { RankingEntry } from "../components/DailySummary";
 import NameSelector from "../components/NameSelector";
 import SuggestionsComoponent from "../components/SuggestionsComponent";
+import { scoreColor, todaysDate } from "../utils/common";
 
 export type DailyProductResponse = {
-  productos: ProductData[];
+  products: ProductData[];
 };
 
 export type SavedScoreResponse = {
@@ -29,21 +30,7 @@ export type LeaderboardEntry = {
   name: string;
 };
 
-function scoreColor(points: number) {
-  const t = Math.max(0, Math.min(1, points / 500));
-  const hue = t * 142;                    // 0 = rojo, 142 = verde
-  return `hsl(${hue} 65% 45%)`;           // tonos apagados, no RGB puro
-}
 
-function todaysDate(): string
-{
-  return new Intl.DateTimeFormat('en-CA', {
-                timeZone: "Europe/Madrid",  //Madrid para que sea coherente con DateProvider
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit',
-              }).format(new Date());
-}
 
 
 export type GuessData = { //Deleted duration
@@ -59,57 +46,58 @@ export type DataResponse = {
 
 export type GuessLocalSave = {
   uuid: string;
-  fecha: string;
+  date: string;
 }
 
 
 export type ScoreDistribution = {
-  rangos: number[];
+  range: number[];
 }
 
 const STORAGE_KEY = 'daily_result';
 
 export default function Home() {
-  const [TodaysProducts, setTodaysProducts] = useState<DailyProductResponse | null>(null);
-  const [Distribution, setDistribution] = useState<number[] | null>(null);
-  const [LeaderboardRanked, setLeaderboardRanked] = useState<RankingEntry[] | null>(null);
-  const [TodaysStep, setTodaysStep] = useState(0);
-  const [Product, setProduct] = useState<ProductData | null>(null);
-  const [TodaysGuesses, setTodaysGuesses] = useState<number[]>([-1,-1,-1,-1,-1])
-  const [Score, setScore] = useState(0);
-  const [MaxScore, setMaxScore] = useState(0);
+  const [todaysProducts, setTodaysProducts] = useState<DailyProductResponse | null>(null);
+  const [distribution, setDistribution] = useState<number[] | null>(null);
+  const [leaderboardRanked, setLeaderboardRanked] = useState<RankingEntry[] | null>(null);
+  const [todaysStep, setTodaysStep] = useState(0);
+  const [product, setProduct] = useState<ProductData | null>(null);
+  const [todaysGuesses, setTodaysGuesses] = useState<number[]>([-1,-1,-1,-1,-1])
+  const [score, setScore] = useState(0);
+  const [maxScore, setMaxScore] = useState(0);
   const [guessesData, setGuessesData] = useState<DataResponse | null>(null)
-
-  const [localSave, setLocalSave] = useState<GuessLocalSave | null>(null) //Guardado en localStorage
-
-  const [rankingPosition, setRankingPosition] = useState(-1);    //Solo deja de ser null si se posiciona en el top 10
-
-  const [nameSet, setNameSet] = useState<boolean>(true);    //Si el nomobre del top 10 ya está elegido
+  const [localSave, setLocalSave] = useState<GuessLocalSave | null>(null) //LocalStorage
+  const [rankingPosition, setRankingPosition] = useState(-1);
+  const [nameSet, setNameSet] = useState<boolean>(true);    //If name for LeaderboardEntry has been selected
 
 
-  const acabado = TodaysStep>5;
+  const finished = todaysStep>5;
   
   const API = process.env.NEXT_PUBLIC_API_URL;
 
-  async function loadData(uuid : string, retryable: boolean) : Promise<GuessData[]>{  //se agrega entrada retryable para evitar bucle
+  useEffect(() => {
+    loadProducts();  //Loads today's products
+  }, []);
+
+  async function loadData(uuid : string, retryable: boolean) : Promise<GuessData[]>{  //retryable passed as a parameter to prevent infinite loops
     const res = await fetch(`${API}/daily/getdata?uuid=${uuid}`);
 
     if(res.status == 404)
     {
-      //uuid desactualizado, se saca uno nuevo y se reintenta
+      //UUID outdated, replaced with a new one and retried
       if (retryable) {
         const freshUuid = await generateUuid();
         createLocalSave(freshUuid);
         return loadData(freshUuid, false);
       }
 
-      throw new Error(`Error cargando datos diarios (${res.status})`);
+      throw new Error(`Error loading daily data (${res.status})`);
     }
     else
     {
       if(!res.ok)
       {
-        throw new Error(`Error cargando datos diarios (${res.status})`);
+        throw new Error(`Error loading daily data (${res.status})`);
       }
     }
 
@@ -121,7 +109,7 @@ export default function Home() {
 
     var score = data.data.reduce((a, b) => a + b.score , 0);
 
-    const newTodaysGuesses = Array.from({ length: 5 }, (v, i) => (i < data.data.length ? data.data[i].score : -1))
+    const newTodaysGuesses = Array.from({ length: 5 }, (_, i) => (i < data.data.length ? data.data[i].score : -1))
     
 
     setTodaysGuesses(newTodaysGuesses);
@@ -132,14 +120,14 @@ export default function Home() {
     function createLocalSave(uuid: string){
 
       const newlocalSave : GuessLocalSave = {
-                fecha: todaysDate(),
+                date: todaysDate(),
                 uuid: uuid
               }
             setLocalSave(newlocalSave)
     
     }
 
-  async function generateUuid(): Promise<string> {
+  async function generateUuid(): Promise<string> {  //Returns a new UUID
     const res = await fetch(`${API}/daily/genuuid`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -152,28 +140,28 @@ export default function Home() {
 
   async function loadProducts() {
     const res = await fetch(`${API}/daily/round`);
-    const data: DailyProductResponse = await res.json();   // JSON a objeto
+    const data: DailyProductResponse = await res.json();   //JSON to object
     setTodaysProducts(data);
     
-    const itemGuardado = window.localStorage.getItem(STORAGE_KEY);
+    const localSave = window.localStorage.getItem(STORAGE_KEY);
     
-    if (itemGuardado) {
+    if (localSave) {
       try{
-        const enJSON = JSON.parse(itemGuardado) as GuessLocalSave;
+        const enJSON = JSON.parse(localSave) as GuessLocalSave;
 
         const hoy = todaysDate();
 
-        if (enJSON != null && enJSON.fecha == hoy) {
+        if (enJSON != null && enJSON.date == hoy) {   //localSave is up to date
 
-        setLocalSave(enJSON);
+          setLocalSave(enJSON);
 
-        const datos = await loadData(enJSON.uuid, true);
+          const datos = await loadData(enJSON.uuid, true);
 
-        
-        const step = datos.length;  //El siguiente guardado
-        showNextProduct(data.productos, step);
+          
+          const step = datos.length;  //El siguiente guardado
+          showNextProduct(data.products, step);
 
-        return;
+          return;
         }
       }
       catch(error)
@@ -182,92 +170,91 @@ export default function Home() {
       }
     }
     
+    //localSave is null, generate
+
     const uuid = await generateUuid();
-        
-    showNextProduct(data.productos, 0);
-
-    setGuessesData({ data: [], leaderboardEntryID: 0 });
-
+    showNextProduct(data.products, 0);
+    setGuessesData({ data: [], leaderboardEntryID: -1 });
     createLocalSave(uuid)
   }
 
-  async function loadDistribution() {
+  async function loadDistribution() { //Distribution for the Summary
     const res = await fetch(`${API}/daily/distribution`);
-    const data: ScoreDistribution = await res.json();   // JSON a objeto
-    setDistribution(data.rangos);
+    const data: ScoreDistribution = await res.json();   //JSON to Object
+    setDistribution(data.range);
   }
 
-  async function loadRanking() {
+  async function loadRanking() {  //Top 10 for the Summary
     const res = await fetch(`${API}/daily/ranking`);
-    const data: RankingEntry[] = await res.json();   // JSON a objeto
+    const data: RankingEntry[] = await res.json();   //JSON to Object
     setLeaderboardRanked(data);
   }
 
 
-async function SendGuess(price:number) {
+  async function SendGuess(price:number) {  //Sends the guess, retrieves the score, updates the corresponding variables and, if today's game is over, prepares for the leaderboard name to be set if applicable.
 
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/daily/score`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      guessedPrice: price,
-      uuid: localSave?.uuid
-    }),
-  });
+    const res = await fetch(`${API}/daily/score`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        guessedPrice: price,
+        uuid: localSave?.uuid
+      }),
+    });
 
-  const data: SavedScoreResponse = await res.json();   // JSON a objeto
+    const data: SavedScoreResponse = await res.json();
 
-  if(!res.ok)
-  {
-    return null
-  }
-
-  const guessResponse : GuessResponse = {
-    correctPrice: data.correctPrice,
-    guessedPrice: price,
-    score: data.score
-  }
-
-  setMaxScore(MaxScore + 500);
-  setScore(Score + data.score);
-
-  setTodaysGuesses(prev =>
-    prev.map((value, i) => i === (TodaysStep-1) ? data.score : value)
-  );
-
-  setGuessesData(prev => {
-      if (!prev) return prev;
-
-      return {
-          ...prev,
-          data: [...prev.data, guessResponse]
-      };
-  });
-
-  if(TodaysStep==5) //Guardar score
-  {
-    if(data.position<=10 && data.position>0)  //Entra en top 10
+    if(!res.ok)
     {
-      setRankingPosition(data.position);
-      setNameSet(false);
+      return null
     }
+
+    const guessResponse : GuessResponse = {
+      correctPrice: data.correctPrice,
+      guessedPrice: price,
+      score: data.score
+    }
+
+    setMaxScore(maxScore + 500);
+    setScore(score + data.score);
+
+    setTodaysGuesses(prev =>
+      prev.map((value, i) => i === (todaysStep-1) ? data.score : value)
+    );
+
+    setGuessesData(prev => {
+        if (!prev) return prev;
+
+        return {
+            ...prev,
+            data: [...prev.data, guessResponse]
+        };
+    });
+
+    if(todaysStep==5)
+    {
+      if(data.position<=10 && data.position>0)  //In todays top 10
+      {
+        setRankingPosition(data.position);
+        setNameSet(false);
+      }
+    }
+
+    setTimeout(() =>
+    {
+      showNextProduct(todaysProducts!!.products, todaysStep);
+    },
+    2000);
+    
+    return guessResponse;
+        
   }
 
-  setTimeout(() =>
-  {
-    showNextProduct(TodaysProducts!!.productos, TodaysStep);
-  },
-  2000);
-  
-  return guessResponse;
-      
-}
+async function submitLeaderboardEntry(name:string) {  //With the name set, saves the LeaderboardEntry
 
-async function submitLeaderboardEntry(name:string) {
+  if(localSave?.uuid == null) return;  //Checks if null
 
-  if(localSave?.uuid == null) return;  //por si es nulo, no debería darse el caso
-
-  const res =  await fetch(`${API}/daily/savegame`, { //Reutilizado de arriba, sacar a funcion más adelante
+  const res =  await fetch(`${API}/daily/savegame`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -285,32 +272,29 @@ async function submitLeaderboardEntry(name:string) {
 
       return {
           ...prev,
-          leaderboardEntryID: leaderboardEntryID
+          leaderboardEntryID: leaderboardEntryID  //Saves the LeaderboardEntry's ID
       };
   });
 
 }
 
 
-  async function showNextProduct(productos: ProductData[], step: number) {
-    setProduct(productos[step]!!);
-    if(step>4)
+  async function showNextProduct(products: ProductData[], step: number) {
+    if(step>4)  //finished
     {
       loadDistribution();
       loadRanking();
     }
-
-    setTodaysStep(step+1);
+    else
+    {
+      setProduct(products[step]!!);
+      setTodaysStep(step+1);
+    }
   }
 
 
 
-  useEffect(() => {
-  loadProducts();  //Carga de los productos de hoy
-  }, []);
-
-
-  useEffect(() => { //Guardado de localStorage
+  useEffect(() => { //Autosaves localSave in LocalStorage
     try {
       if(localSave!=null)
       {
@@ -328,33 +312,33 @@ async function submitLeaderboardEntry(name:string) {
     
             <div className="relative flex flex-col items-center justify-center md:flex-row">
 
-              {acabado && (nameSet ? 
+              {finished && (nameSet ? 
               ( //Summary
-                TodaysProducts && localSave && LeaderboardRanked && nameSet && guessesData && (
+                todaysProducts && localSave && leaderboardRanked && nameSet && guessesData && (
                 <DailySummary
-                  products={TodaysProducts.productos}
+                  products={todaysProducts.products}
                   guesses={guessesData.data}
-                  distribution={Distribution}   // los 10 números de /api/daily/distribution, o null mientras carga
-                  date={localSave.fecha}
-                  ranking={LeaderboardRanked}
+                  distribution={distribution}
+                  date={localSave.date}
+                  ranking={leaderboardRanked}
                   entryID={guessesData.leaderboardEntryID}
                 />
               )
             )
             :
-            ( //Seleccion de nombre (estás en top 10)
+            ( //If in top 10
               <NameSelector
               position={rankingPosition}
               onSelect={async (name) => 
                 {
-                  await submitLeaderboardEntry(name);
-                  await loadRanking();  //Para que se actualize el nombre antes de mostrar el summary
+                  await submitLeaderboardEntry(name); //Await to let the leaderboard be updated before showing summary
+                  await loadRanking();
                   setNameSet(true);
                 }}/>
             ))
             }
-            {!acabado &&( <ProductCard
-        product={Product}
+            {!finished &&( <ProductCard
+        product={product}
         onGuessed={(price) => {
 
               const data = SendGuess(price);
@@ -363,14 +347,14 @@ async function submitLeaderboardEntry(name:string) {
             }}
             />
             )}
-            {!acabado && 
+            {!finished && 
         (
           
-      <div className="flex flex-row absolute top-full mt-4 w-56 gap-2"> {/* Señalan puntuación de cada producto */}
+      <div className="flex flex-row absolute top-full mt-4 w-56 gap-2"> {/* To show the score for each product */}
         {[...Array(5)].map((_, i) => {
-          const points = TodaysGuesses[i];
+          const points = todaysGuesses[i];
           const done = points > -1;
-          const current = !done && TodaysGuesses.findIndex((g) => g < 0) === i; //activo
+          const current = !done && todaysGuesses.findIndex((g) => g < 0) === i;
           const pct = Math.max(0, Math.min(100, (points / 500) * 100));
 
           return (
@@ -393,7 +377,7 @@ async function submitLeaderboardEntry(name:string) {
                 {(done || current) && (
                   <div
                     className={`h-full rounded-full transition-[width,background-color]`}
-                    style={{ width: current ? '50%': `${pct}%`, backgroundColor: current ? "darkgrey" : scoreColor(points)}}
+                    style={{ width: current ? '50%': `${pct}%`, backgroundColor: current ? "darkgrey" : scoreColor(points, false)}}
                   />
                 )}
               </div>
@@ -401,10 +385,10 @@ async function submitLeaderboardEntry(name:string) {
           );
         })}
       </div>)}
-      {MaxScore>0 && !acabado && 
+      {maxScore>0 && !finished && 
         (
           <div className="order-last mt-4 md:order-none md:mt-0 md:absolute md:left-full md:top-2 md:ml-8">
-            <ScoreDisplay score={Score} maxScore={MaxScore}/>
+            <ScoreDisplay score={score} maxScore={maxScore}/>
           </div>
         )
       }

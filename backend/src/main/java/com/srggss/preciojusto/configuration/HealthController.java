@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class HealthController {
 
     @GetMapping("/health")
-    public String checkHealth() //Para mantener Render activo, se llama con UptimeRobot cada 5 minutos
+    public String checkHealth() //Keeps Render active, checkHealth is called by UptimeRobot every 5 minutes to keep the servers up 
     {
         return "ok";
     }

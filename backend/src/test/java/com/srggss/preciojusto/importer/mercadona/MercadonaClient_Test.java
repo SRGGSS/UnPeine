@@ -15,7 +15,7 @@ class MercadonaClient_Test {
 
     @Disabled
     @Test
-    void comprueba() throws Exception {
+    void testRetrieveCategoryDetails() throws Exception {
 
         MercadonaClient mc = new MercadonaClient(RestClient.builder());
         
@@ -26,7 +26,7 @@ class MercadonaClient_Test {
         MercadonaCategoryDetail categoryDetail = mc.getCategoryDetail(categoryTree.results().get(0).categories().get(0).id());  //First subcategory of the first category
         assertNotNull(categoryDetail);
 
-        Product firsProduct = categoryDetail.categories().get(0).products().get(0);  //Primer arti 
+        Product firsProduct = categoryDetail.categories().get(0).products().get(0);  //First article 
         assertEquals("4241", firsProduct.id());
         assertEquals("Aceite de oliva 0,4º Hacendado", firsProduct.display_name());
     }

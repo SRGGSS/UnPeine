@@ -6,12 +6,10 @@ import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.srggss.preciojusto.game.LeaderboardController.DataResponse;
 import com.srggss.preciojusto.game.LeaderboardController.GuessData;
-import com.srggss.preciojusto.game.LeaderboardController.LeaderboardEntryRankedResponse;
 import com.srggss.preciojusto.game.LeaderboardController.LeaderboardEntryRequest;
 import com.srggss.preciojusto.game.LeaderboardController.LeaderboardEntryResponse;
 import com.srggss.preciojusto.leaderboardEntry.LeaderboardEntry;
@@ -39,11 +37,11 @@ public class LeaderboardService {
 
     public List<LeaderboardEntryResponse> getTop10()
     {
-        List<LeaderboardEntry> lista = leaderboardRepository.getTopX(10, dateProvider.getToday());
+        List<LeaderboardEntry> list = leaderboardRepository.getTopX(10, dateProvider.getToday());
         List<LeaderboardEntryResponse> leaderboard = new ArrayList<LeaderboardEntryResponse>();
-        for(int i = 0; i<lista.size(); i++)
+        for(int i = 0; i<list.size(); i++)
         {
-            LeaderboardEntry entry = lista.get(i);
+            LeaderboardEntry entry = list.get(i);
             leaderboard.add(new LeaderboardEntryResponse(entry.getScore(), entry.getName(), entry.getID()));
         }
         return leaderboard;
@@ -54,7 +52,7 @@ public class LeaderboardService {
     {
         SavedGamesEntry gameEntry = savedGameRepository.findById(leaderboardEntryRequest.uuid()).orElse(null);
 
-        if(gameEntry == null || gameEntry.getGuesses().size()<5)
+        if(gameEntry == null || gameEntry.getGuesses().size()<5)    //GameEntry is null or game is not finished
         {
             throw new ResponseStatusException(HttpStatus.CONFLICT);
         }
@@ -66,18 +64,18 @@ public class LeaderboardService {
         return entry.getID();
     }
 
-    public Integer playersBelow(Integer puntuacion)
+    public Integer playersBelow(Integer score)
     {
-        return scoresEntryRepository.getPlayerBelow(puntuacion, dateProvider.getToday());
+        return scoresEntryRepository.getPlayerBelow(score, dateProvider.getToday());
     }
 
     public DataResponse getData(UUID uuid)
     {
         List<GuessData> lista = new ArrayList<>();
 
-        SavedGamesEntry  savedGamesEntry = savedGameRepository.findById(uuid).orElse(null); //Debería responder con 404
+        SavedGamesEntry  savedGamesEntry = savedGameRepository.findById(uuid).orElse(null);
 
-        if(savedGamesEntry == null || !savedGamesEntry.getDate().equals(dateProvider.getToday()))
+        if(savedGamesEntry == null || !savedGamesEntry.getDate().equals(dateProvider.getToday()))   //null or outdated
         {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }

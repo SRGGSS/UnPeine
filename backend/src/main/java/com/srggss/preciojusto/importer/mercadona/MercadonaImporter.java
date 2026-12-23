@@ -20,19 +20,19 @@ public class MercadonaImporter {
     private final MercadonaClient client;
     private final ProductRepository productRepository;
 
-    public MercadonaImporter(MercadonaClient mercadonaClient, ProductRepository pr)
+    public MercadonaImporter(MercadonaClient client, ProductRepository productRepository)
     {
-        client = mercadonaClient;
-        productRepository = pr;
+        this.client = client;
+        this.productRepository = productRepository;
     }
 
     public void importProducts()
     {       
-        List<Integer> subcategoriasIDs = getAllCategories();
+        List<Integer> subcategoriesIDs = getAllCategories();
         
-        for(int i = 0; i < subcategoriasIDs.size(); i++)    //Bucle para registrar información de cada producto
+        for(int i = 0; i < subcategoriesIDs.size(); i++)    //Loop to register each product's information
         {
-            MercadonaCategoryDetail mercadonaCD = client.getCategoryDetail(subcategoriasIDs.get(i));
+            MercadonaCategoryDetail mercadonaCD = client.getCategoryDetail(subcategoriesIDs.get(i));
             List<Section> sectionList = mercadonaCD.categories();
             for(int j = 0; j < sectionList.size(); j++)
             {
@@ -46,7 +46,7 @@ public class MercadonaImporter {
                 }
             }
             
-            System.out.println("Category " + (i+1) +"/" + subcategoriasIDs.size());
+            System.out.println("Category: " + (i+1) +"/" + subcategoriesIDs.size());
             try {
             Thread.sleep(500);
             }
@@ -61,20 +61,20 @@ public class MercadonaImporter {
     {
         MercadonaCategoryTree mercadonaCT = client.getCategories();
         List<TopCategory> resultsMCT = mercadonaCT.results();
-        List<Integer> subcategoriasIDs = new ArrayList<Integer>();
+        List<Integer> subcategoriesIDs = new ArrayList<Integer>();
 
-        for(int i = 0; i < resultsMCT.size(); i++)  //Bucle para registrar todos los IDs de las subcategorias
+        for(int i = 0; i < resultsMCT.size(); i++)  //Loop to register each subcategory ID
         {
             List<SubCategory> subCategories = resultsMCT.get(i).categories();
 
             for(int j = 0; j < subCategories.size(); j++)
             {
-                subcategoriasIDs.add(subCategories.get(j).id());
+                subcategoriesIDs.add(subCategories.get(j).id());
             }
 
         }
 
-        return subcategoriasIDs;
+        return subcategoriesIDs;
     }
 
     boolean dataToProduct(MercadonaCategoryDetail.Product productData)
@@ -82,21 +82,21 @@ public class MercadonaImporter {
         try{
             Price priceInstructions = productData.price_instructions();
 
-            if(Objects.isNull(priceInstructions.unit_price()))  //No es válido
+            if(Objects.isNull(priceInstructions.unit_price()))  //Not valid
             {
                 return false;
             }
 
-            String miniatura = productData.thumbnail();
+            String thumbnail = productData.thumbnail();
         
-            Product product = new Product(  //Se traduce a Product
-                "Merc_" + productData.id(), //Marca de donde pertenece
+            Product product = new Product(  //Data translated to a new Product
+                "Merc_" + productData.id(), //In the future there might be different origins/brands for the products
                 productData.display_name(),
-                miniatura.substring(0, miniatura.length()-21),  //Quita el ?fit=crop&h=300&w=300, para que se vea a buena calidad
+                thumbnail.substring(0, thumbnail.length()-21),  //Deletes ?fit=crop&h=300&w=300 to get the full image
                 priceInstructions.size_format(),
                 priceInstructions.unit_size(),
                 new BigDecimal(priceInstructions.unit_price()),
-                Objects.isNull(priceInstructions.previous_unit_price()) ?  new BigDecimal(priceInstructions.unit_price()) : new BigDecimal(priceInstructions.previous_unit_price())  //Si no está rebajado no tendrá previo, por loq eu se introduce el actual
+                Objects.isNull(priceInstructions.previous_unit_price()) ?  new BigDecimal(priceInstructions.unit_price()) : new BigDecimal(priceInstructions.previous_unit_price())
             );
 
             productRepository.save(product);

@@ -35,18 +35,18 @@ public class ImportScheduler {
         this.productRepository = productRepository;
     }
 
-    @Async  //Para que se ejecute en segundo plano
+    @Async  //In the background
     @EventListener(ApplicationReadyEvent.class)
-    public void initialImport() //Cuando la aplicación se acaba de arrancar
+    public void initialImport() //As soon as the Application boots up
     {
 
-        if(productRepository.count()==0)    //No hay ningún producto guardado (tabla vacía)
+        if(productRepository.count()==0)    //Only Import if table is empty
         {
             importProducts();
         }
     }
 
-    @Scheduled(cron = "0 0 0 ? * MON", zone = "Europe/Madrid") //Determinado por cron: a las 00:00:00 de todos los lunes (interrogante dia del mes, asterisco: todos los meses)
+    @Scheduled(cron = "0 0 0 ? * MON", zone = "Europe/Madrid") //Run at 00:00:00 every monday
     public void scheduledImport()
     {
         importProducts();   
@@ -54,7 +54,7 @@ public class ImportScheduler {
 
     public void importProducts()
     {
-        if(importing.compareAndSet(false, true))
+        if(importing.compareAndSet(false, true))    //To avoid it being run twice at the same time
         {
             try
             {

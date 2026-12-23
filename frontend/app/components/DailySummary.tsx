@@ -1,16 +1,17 @@
 "use client"
 
-import { ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Rubik } from "next/font/google";
 import { ProductData } from "./ProductCard";
+import { AmountFormat, scoreColor } from "../utils/common";
 
 const rubik = Rubik({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
 });
 
-const RANGE_SIZE = 250;      // Tamaño de rangos de la distribución
+const RANGE_SIZE = 250;      // Size of the distribution ranges 
 
 export type SummaryGuess = {
   correctPrice: number;
@@ -27,24 +28,14 @@ export type RankingEntry = {
 type Props = {
   products: ProductData[];
   guesses: SummaryGuess[];
-  distribution: number[] | null;   //null mientras carga
+  distribution: number[] | null;   //null while loading
   date: string;
   ranking: RankingEntry[];
   entryID: number | null;
 };
 
-//funciónes reutilizadas/adaptadas
-function scoreColor(points: number, whitened: boolean) 
-{
-  const t = Math.max(0, Math.min(1, points / 500));
-  const hue = t * 142;
-  return `hsl(${hue} 65% ${whitened? '75%' : '45%' })`;
-}
-function AmountFormat(Amount: number): string
-{
-  if (isNaN(Amount) || Amount<=0) return "-";
-  return Amount.toFixed(2).replace(".", ",") + " €";
-}
+
+
 function secondsUntilMidnight(): number { //de page.tsx
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Madrid",
@@ -71,14 +62,12 @@ export default function DailySummary({ products, guesses, distribution, date, ra
   const [secondsLeft, setSecondsLeft] = useState(secondsUntilMidnight());
   
 
-  useEffect(() => { //Bucle actualización cuenta atrás
+  useEffect(() => { //Countdown loop
 
     const interval = setInterval
     (
       () => setSecondsLeft(secondsUntilMidnight())
-      , 1000
-    );
-
+    , 1000);
 
     return () => clearInterval(interval);
   }, []);
@@ -103,21 +92,16 @@ export default function DailySummary({ products, guesses, distribution, date, ra
 
       const players = distribution ? distribution.reduce((a, b) => a + b, 0) : 0;
 
-      const MyRange = Math.min(Math.floor(total / RANGE_SIZE), 9);
+      const myRange = Math.min(Math.floor(total / RANGE_SIZE), 9);
 
-      const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/daily/betterthan?puntuacion=${total}`,
-          {
-            method: "GET",
-          }
-        );
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/daily/betterthan?score=${total}`);
       const betterThan: number = await res.json();
       console.log(betterThan);
       const Percentil = Math.floor((betterThan/players) * 100);
 
     setPlayer(players);
     setPoints(total);
-    setMyRange(MyRange);
+    setMyRange(myRange);
     setPercentil(Percentil);
   }
 
@@ -216,7 +200,7 @@ export default function DailySummary({ products, guesses, distribution, date, ra
           })}
         </ol>
 
-        <div className="w-full flex items-center justify-between"> {/* Cuenta atrás para próximo dia*/}
+        <div className="w-full flex items-center justify-between"> {/* Countdown until next day*/}
           <div className="ml-auto text-right">
             <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">Siguiente reto</p>
             <p className="font-bold tabular-nums">{formatTime(secondsLeft)}</p>
@@ -236,7 +220,7 @@ export default function DailySummary({ products, guesses, distribution, date, ra
                   {distribution.map((count, i) => (
                     <div
                       key={i}
-                      title={`${i * RANGE_SIZE}–${(i + 1) * RANGE_SIZE}: ${count}`} //Se ve la cuenta exacta al hacer hover
+                      title={`${i * RANGE_SIZE}–${(i + 1) * RANGE_SIZE}: ${count}`}
                       className="flex-1 rounded-t transition-[height] duration-700 ease-out"
                       style={{height: `${Math.max(5, (count/Math.max(maxCount,1)) * 100)}%`, backgroundColor: i === myRange ? scoreColor(points/guesses.length, false) : "#404040"}}
                     />
