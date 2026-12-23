@@ -2,7 +2,7 @@
 
 [Leer en español](README.es.md)
 
-Un Peine is a web game where you guess the price of real supermarket products from Mercadona. The name comes from the Spanish expression "saber lo que vale un peine", which roughly means knowing what things really cost.
+Un Peine is a web game where you guess the price of real supermarket products from Mercadona.
 
 **Live demo:** https://un-peine.vercel.app
 
@@ -10,13 +10,13 @@ Un Peine is a web game where you guess the price of real supermarket products fr
 
 ## Game modes
 
-**Daily challenge.** Every day there are 5 products, the same for every player. You get one try per product and up to 500 points each, so the maximum is 2500. When you finish you can see the top 10 of the day, how your score compares to everyone else and how the scores are distributed. If you make it into the top 10 you can choose a name for the ranking.
+**Daily challenge.** Every day there are 5 products, the same for every player. You get one try per product and up to 500 points each, so the maximum is 2500. When you finish you can see the best 10 players of the day, how your score compares to everyone elses and how the scores are distributed. If you make it into the top 10 you can choose a name for the ranking.
 
 **Endless mode.** Random products one after another, as many as you want. No ranking, just practice.
 
 The score depends on how far your guess is from the real price, relative to that price. A perfect guess gives 500 points and anything off by 50% or more gives 0.
 
-![Daily challenge](docs/screenshots/daily.png)
+![Daily challenge](docs/screenshots/daily.gif)
 
 ![Daily results](docs/screenshots/summary.png)
 
@@ -39,7 +39,7 @@ flowchart LR
 
 ### Product import
 
-The backend has its own client for Mercadona's public API. It goes through the categories, collects the products with their price, image and size, and stores them in PostgreSQL. The import runs when the app starts with an empty database and then every Monday at 00:00 (Madrid time) with a scheduled task. A flag prevents two imports from running at the same time.
+The backend has its own client for Mercadona's public API. It goes through the categories, collects the products with their price, image and size, and stores them in PostgreSQL. The import runs when the app starts with an empty database and then every Monday at 00:00 (Madrid time) with a scheduled task. Making sure that two imports don't run at the same time.
 
 ### Daily products
 
@@ -52,7 +52,7 @@ The first version calculated the score in the browser and sent it to the backend
 1. When you start the daily challenge the server creates a game and gives the browser a random UUID that identifies it.
 2. Each guess is sent with that UUID. The server checks it belongs to today's game, compares it with the real price, stores the guess and returns the result.
 3. After the fifth guess the server calculates your final score and your position in the ranking.
-4. Only if you are in the top 10 can you send a name, once, and the score is read from the stored game, never from the request.
+4. If you are in todays top 10, you can you send a name for the leaderboard.
 
 The UUID is saved in localStorage, so if you close the page you can continue the game later the same day.
 
@@ -74,7 +74,7 @@ There is a small form to send feedback. It has validation on the backend, a hidd
 
 ### Requirements
 
-* JDK (see the version in `backend/pom.xml`)
+* JDK 27
 * Node.js and npm
 * Docker (for the local PostgreSQL)
 
@@ -104,7 +104,6 @@ cd backend
 ./mvnw spring-boot:run
 ```
 
-On Windows use `mvnw.cmd` instead of `./mvnw`. Flyway creates the tables on the first start, and since the database is empty the first product import starts automatically. It takes a few minutes.
 
 ### 3. Frontend
 

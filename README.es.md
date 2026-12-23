@@ -10,13 +10,13 @@ Un Peine es un juego web en el que tienes que adivinar el precio de productos re
 
 ## Modos de juego
 
-**Reto diario.** Cada día hay 5 productos, los mismos para todos los jugadores. Tienes un intento por producto y hasta 500 puntos en cada uno, así que el máximo son 2500. Al terminar puedes ver el top 10 del día, cómo queda tu puntuación respecto al resto y cómo se reparten las puntuaciones. Si entras en el top 10 puedes elegir un nombre para el ranking.
+**Reto diario.** Cada día hay 5 productos, los mismos para todos los jugadores. Tienes un intento por producto y hasta 500 puntos en cada uno, así que el máximo son 2500. Al terminar puedes ver un ranking de los 10 mejores jugadores del día, cómo queda tu puntuación respecto al resto y cómo se reparten las puntuaciones. Si entras en el top 10 puedes elegir un nombre para el ranking.
 
 **Modo infinito.** Productos aleatorios uno detrás de otro, todos los que quieras. Sin ranking, solo para practicar.
 
 La puntuación depende de lo lejos que te quedes del precio real, en proporción a ese precio. Si aciertas exacto te llevas 500 puntos, y si fallas por un 50% o más, 0.
 
-![Reto diario](docs/screenshots/daily.png)
+![Reto diario](docs/screenshots/daily.gif)
 
 ![Resultados del reto diario](docs/screenshots/summary.png)
 
@@ -39,7 +39,7 @@ flowchart LR
 
 ### Importación de productos
 
-El backend tiene su propio cliente para la API pública de Mercadona. Recorre las categorías, recoge los productos con su precio, imagen y formato, y los guarda en PostgreSQL. La importación se lanza al arrancar si la base de datos está vacía y después cada lunes a las 00:00 (hora de Madrid) con una tarea programada. Un indicador evita que se ejecuten dos importaciones a la vez.
+El backend tiene su propio cliente para la API pública de Mercadona. Recorre las categorías, recoge los productos con su precio, imagen y formato, y los guarda en PostgreSQL. La importación se lanza al arrancar si la base de datos está vacía y después cada lunes a las 00:00 (hora de Madrid) con una tarea programada. Asegurandose de que no se ejecuten dos importaciones a la vez.
 
 ### Productos del día
 
@@ -52,7 +52,7 @@ La primera versión calculaba la puntuación en el navegador y la enviaba al bac
 1. Al empezar el reto diario, el servidor crea una partida y le da al navegador un UUID aleatorio que la identifica.
 2. Cada intento se envía con ese UUID. El servidor comprueba que pertenece a la partida de hoy, lo compara con el precio real, guarda el intento y devuelve el resultado.
 3. Tras el quinto intento, el servidor calcula la puntuación final y tu posición en el ranking.
-4. Solo si estás en el top 10 puedes enviar un nombre, una única vez, y la puntuación se lee de la partida guardada, nunca de la petición.
+4. Si estás en el top 10 puedes enviar un nombre para el ranking.
 
 El UUID se guarda en localStorage, así que si cierras la página puedes continuar la partida más tarde el mismo día.
 
@@ -74,7 +74,7 @@ Hay un pequeño formulario para enviar comentarios. Tiene validación en el back
 
 ### Requisitos
 
-* JDK (la versión indicada en `backend/pom.xml`)
+* JDK 27
 * Node.js y npm
 * Docker (para el PostgreSQL local)
 
@@ -104,7 +104,6 @@ cd backend
 ./mvnw spring-boot:run
 ```
 
-En Windows, usa `mvnw.cmd` en lugar de `./mvnw`. Flyway crea las tablas en el primer arranque y, como la base de datos está vacía, empieza automáticamente la primera importación de productos. Tarda unos minutos.
 
 ### 3. Frontend
 
