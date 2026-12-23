@@ -68,7 +68,9 @@ Hay un pequeño formulario para enviar comentarios. Tiene validación en el back
 * SEO: metadatos, Open Graph, `sitemap.xml` y `robots.txt` generados con Next.js, y la web dada de alta en Google Search Console.
 * Diseño adaptado a móvil.
 
-![Versión móvil](docs/screenshots/mobile.png)
+<p align="center">
+  <img src="docs/screenshots/mobile.png" width="250" alt="Mobile version">
+</p>
 
 ## Ejecutarlo en local
 
